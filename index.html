@@ -2268,7 +2268,7 @@ function renderFamStage(){
  }else if(step===3){
   const L=fam.l3,total=L.order.length,{cols,rws}=famGrid(L.opts.length);
   body.innerHTML=`${famOri(alreadyDone?famOriBox(3,"a sílaba pedida"):famOri3(L.order[L.i]))}<div class="board fam-listen" style="--rows:${rws};--r:${rws};--cols:${cols}"><div class="fl-top"><button type="button" class="fl-ear" id="famEar" aria-label="Ouvir de novo">🔊<span>Ouvir</span></button><div class="fl-count" id="flCount"></div></div><div class="fl-opts">${L.opts.map(sy=>`<button type="button" class="fchip fl-o" data-s="${esc(sy)}" style="--len:${sy.length}">${esc(sy)}</button>`).join("")}</div></div>`;
-  const cnt=()=>{const c=$("#flCount");if(c)c.textContent=alreadyDone||fam.done[3]?`${total} de ${total}`:`${Math.min(L.i+1,total)} de ${total}`;const o=body.querySelector(".fam-ori");if(o&&!(alreadyDone||fam.done[3])){o.innerHTML=medInner(famOri3(L.order[L.i]));o.classList.add("med-closed")}};
+  const cnt=()=>{if(window.Reforco&&L.rf!=null&&L.i>=L.rf)Reforco.badge();const c=$("#flCount");if(c)c.textContent=alreadyDone||fam.done[3]?`${total} de ${total}`:(L.rf!=null&&L.i>=L.rf?`Reforço ${Math.min(L.i,total-1)-L.rf+1} de ${total-L.rf}`:`${Math.min(L.i+1,total)} de ${total}`);const o=body.querySelector(".fam-ori");if(o&&!(alreadyDone||fam.done[3])){o.innerHTML=medInner(famOri3(L.order[L.i]));o.classList.add("med-closed")}};
   cnt();
   const say=()=>famSpeak(L.order[L.i]);
   /* Após cada acerto: reembaralha todas as opções (nenhuma na mesma posição, sempre que possível) sem remover nem duplicar sílabas */
@@ -2280,14 +2280,17 @@ function renderFamStage(){
   const opts=[...body.querySelectorAll(".fl-o")];
   opts.forEach(b=>b.onclick=()=>{
    if(lockInput||stage!=="fam3"||fam.done[3])return;
-   const target=L.order[L.i],st=stat();if(st)stgInc(st,"attempts");
+   const target=L.order[L.i],inRf=L.rf!=null&&L.i>=L.rf,st=inRf?null:stat();if(st)stgInc(st,"attempts");
    if(b.dataset.s===target){
     if(st){stgInc(st,"correct");save()}
+    if(inRf)L.rfOk=(L.rfOk||0)+1;
     lockInput=true;b.classList.add("right");L.i++;
-    if(L.i>=total){fam.done[3]=true;lockInput=false;opts.forEach(o=>{o.classList.remove("right");o.classList.add("marked")});cnt();finishStep();celebrateDone();autoNext()}
-    else{setFb(`✅ Isso mesmo! ${L.i} de ${total}.`);setTimeout(()=>{b.classList.remove("right");lockInput=false;if(stage!=="fam3")return;reshuffle();cnt();say()},900)}
+    if(L.i>=total&&window.Reforco&&Reforco.famMore(L)){setFb("🔁 Muito bem! Agora vamos treinar de novo as sílabas que ficaram difíceis.");setTimeout(()=>{lockInput=false;if(stage==="fam3")renderFamStage()},800)}
+    else if(L.i>=total){if(L.rf!=null&&window.Reforco)Reforco.famEnd(L,"Família "+f.label+" • Sílabas • Ouça e escolha");fam.done[3]=true;lockInput=false;opts.forEach(o=>{o.classList.remove("right");o.classList.add("marked")});cnt();finishStep();celebrateDone();autoNext()}
+    else{setFb(`✅ Isso mesmo! ${inRf?"Reforço "+(L.i-L.rf)+" de "+(total-L.rf):L.i+" de "+total}.`);setTimeout(()=>{b.classList.remove("right");lockInput=false;if(stage!=="fam3")return;reshuffle();cnt();say()},900)}
    }else{
     if(st){stgInc(st,"errors");save()}
+    if(inRf){L.rfEr=(L.rfEr||0)+1;if(window.Reforco)Reforco.fmiss(L,target)}else if(window.Reforco)Reforco.fm(L,target);
     b.classList.add("wrong");setFb("Quase! O(A) MEDIADOR(A) DEVE REPETIR A SÍLABA. Tente outra.");
     setTimeout(()=>b.classList.remove("wrong"),650)}
   });
@@ -2301,7 +2304,7 @@ function renderFamStage(){
   const L4=fam.l4||(fam.l4={order:shuffle(fam.words.map(w=>w.t)),i:0}),total=L4.order.length;
   const ori4=()=>{const tg=L4.order[L4.i],pz=fam.words.some(x=>x.t===tg&&x.pseudo);return famOriBox(4,abHl(tg)+(pz?" <i>(palavra inventada 🪄: não existe em português; leia pelos sons)</i>":""))};
   body.innerHTML=`${famOri(alreadyDone?famOriBox(4,"a palavra pedida"):ori4())}<div class="board fam-words" style="--rows:${rws};--r:${rws};--cols:${cols}">${W.map(w=>`<button type="button" class="cell fw" data-t="${esc(w.t)}" style="--len:${w.t.length}" aria-pressed="false">${w.pseudo?`<span class="fw-p" title="palavra inventada">🪄 inventada</span>`:""}<span class="fw-t">${w.s.map((sy,i)=>`<span style="color:${PALETTE[i%PALETTE.length]}">${esc(sy)}</span>`).join("")}</span><span class="chk">✓</span></button>`).join("")}</div>`;
-  const els=[...body.querySelectorAll(".fw")];
+  const els=[...body.querySelectorAll(".fw")];if(window.Reforco&&L4.rf!=null&&L4.i>=L4.rf)Reforco.badge();
   const markAll=()=>els.forEach(b=>{b.classList.add("marked");b.setAttribute("aria-pressed","true")});
   /* reembaralha: nenhuma palavra fica na posição anterior (sempre que possível); nada é removido nem duplicado */
   const reshuffle4=()=>{const box=body.querySelector(".fam-words");if(!box)return;const cur=[...box.children],n=cur.length;if(n<2)return;
@@ -2310,13 +2313,16 @@ function renderFamStage(){
    const nx=perm.map(i=>cur[i]);nx.forEach(e=>box.appendChild(e));W.splice(0,W.length,...nx.map(e=>fam.words.find(w=>w.t===e.dataset.t)))};
   els.forEach(b=>b.onclick=()=>{
    if(lockInput||stage!=="fam4"||fam.done[4])return;
-   const target=L4.order[L4.i];
+   const target=L4.order[L4.i],inRf4=L4.rf!=null&&L4.i>=L4.rf;
    if(b.dataset.t===target){
-    if(stat()){stgInc(stat(),"marks");save()}
+    if(stat()&&!inRf4){stgInc(stat(),"marks");save()}
+    if(inRf4)L4.rfOk=(L4.rfOk||0)+1;
     lockInput=true;b.classList.add("marked");b.setAttribute("aria-pressed","true");famSpeak(b.dataset.t);L4.i++;
-    if(L4.i>=total){fam.done[4]=true;lockInput=false;markAll();finishStep();celebrateDone();autoNext()}
-    else{setFb(`✅ Isso mesmo! ${L4.i} de ${total}.`);setTimeout(()=>{lockInput=false;if(stage!=="fam4")return;b.classList.remove("marked");b.setAttribute("aria-pressed","false");reshuffle4();const o=body.querySelector(".fam-ori");if(o){o.innerHTML=medInner(ori4());o.classList.add("med-closed")}},900)}
+    if(L4.i>=total&&window.Reforco&&Reforco.famMore(L4)){setFb("🔁 Muito bem! Agora vamos treinar de novo as palavras que ficaram difíceis.");setTimeout(()=>{lockInput=false;if(stage==="fam4")renderFamStage()},800)}
+    else if(L4.i>=total){if(L4.rf!=null&&window.Reforco)Reforco.famEnd(L4,"Família "+f.label+" • Palavras");fam.done[4]=true;lockInput=false;markAll();finishStep();celebrateDone();autoNext()}
+    else{setFb(`✅ Isso mesmo! ${inRf4?"Reforço "+(L4.i-L4.rf)+" de "+(total-L4.rf):L4.i+" de "+total}.`);setTimeout(()=>{lockInput=false;if(stage!=="fam4")return;b.classList.remove("marked");b.setAttribute("aria-pressed","false");reshuffle4();const o=body.querySelector(".fam-ori");if(o){o.innerHTML=medInner(ori4());o.classList.add("med-closed")}},900)}
    }else{
+    if(inRf4){L4.rfEr=(L4.rfEr||0)+1;if(window.Reforco)Reforco.fmiss(L4,target)}else if(window.Reforco)Reforco.fm(L4,target);
     b.classList.add("wrong");setFb("Quase! O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra.");
     setTimeout(()=>b.classList.remove("wrong"),650)}
   });
@@ -5371,7 +5377,7 @@ function pwMigra(p,d){const sum=(a,b)=>{for(const k in b)if(typeof b[k]==="numbe
 function D(p){const d=p.pw=p.pw||{};d.w=d.w||{};d.q=d.q||{};pwMigra(p,d);return d}
 function isDone(p,w){const s=D(p).w[w.w];if(s&&s.n>0)return true;const c=(p.done||{});return !w.p&&((c.simples_montar||[]).includes(w.w)||(c.complexas_montar||[]).includes(w.w))}
 const doneN=(p,l)=>inLv(l).filter(w=>isDone(p,w)).length;
-function rec(w,o){const p=active();if(!p)return;const s=D(p).w[w]=D(p).w[w]||{att:0,ok:0,err:0,help:0,n:0};for(const k in o)s[k]=(s[k]||0)+o[k];saveProfiles();if(window.medPwRec)try{window.medPwRec(w,o)}catch(e){}}
+function rec(w,o){const p=active();if(!p)return;if(ST&&ST.rfOn){if(o.ok)ST.rfOk=(ST.rfOk||0)+1;if(o.err){ST.rfEr=(ST.rfEr||0)+1;try{if(window.Reforco)Reforco.fmiss(ST,ST.list[ST.i].w)}catch(e){}}if(window.medPwRec)try{window.medPwRec(w,o)}catch(e){}return}const s=D(p).w[w]=D(p).w[w]||{att:0,ok:0,err:0,help:0,n:0};for(const k in o)s[k]=(s[k]||0)+o[k];saveProfiles();if(window.medPwRec)try{window.medPwRec(w,o)}catch(e){}}
 function recQ(k,o){const p=active();if(!p)return;const s=D(p).q[k]=D(p).q[k]||{att:0,ok:0,err:0,help:0,n:0};for(const k2 in o)s[k2]=(s[k2]||0)+o[k2];saveProfiles()}
 /* ---- áudio: gravação do educador (IndexedDB) > voz do aparelho com grafia fonética ---- */
 const REC=new Map();let tok=0,voice=null,idb=null;
@@ -5426,12 +5432,12 @@ function trail(g){say([]);grp=g||grp;const p=active();if(!p){renderClassDashboar
  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="rr"?lesson():startQ(b.dataset.act))}
 /* ---- palavra: etapa 1 ditado, etapa 2 leitura ---- */
 let ST=null;
-function startLv(l){const p=active(),list=inLv(l);let i=list.findIndex(x=>!isDone(p,x));if(i<0)i=0;ST={lv:l,list,i};if(window.medPwMix)try{window.medPwMix(ST,{bank,isDone,D})}catch(e){}word1()}
+function startLv(l){const p=active(),list=inLv(l);let i=list.findIndex(x=>!isDone(p,x));if(i<0)i=0;ST={lv:l,list,i,i0:i};if(window.medPwMix)try{window.medPwMix(ST,{bank,isDone,D})}catch(e){}word1()}
 function distract(x){const pool=bank().filter(y=>y.lv<=x.lv&&!y.p===!x.p).flatMap(y=>y.s),need=new Set(x.s);
  const sim=distinct(pool).filter(s=>!need.has(s)&&x.s.some(t=>t[0]===s[0]||t.slice(-1)===s.slice(-1)));
  return shuf(sim.length>=2?sim:distinct(pool).filter(s=>!need.has(s))).slice(0,2)}
 function word1(){const S=ST;if(window.medPwGate)try{window.medPwGate(S)}catch(e){}const x=S.list[S.i];S.got=[];S.ok=false;S.err=0;S.help=0;S.logged=false;S.lo=S.lo||{};S.opts=shufSeq([...x.s,...distract(x)],x.s,S.lo[x.w]);S.lo[x.w]=S.opts;
- shell(`Palavra ${S.i+1} de ${S.list.length}`,`Etapa 1 · Junte as sílabas`,()=>trail());draw1();setTimeout(()=>say(aW(x.w)),300);
+ shell(`Palavra ${S.i+1} de ${S.list.length}`,`Etapa 1 · Junte as sílabas`,()=>trail());if(S.rfOn&&S.i>=S.rfStart&&window.Reforco)Reforco.badge(S.i-S.rfStart+1,S.list.length-S.rfStart);draw1();setTimeout(()=>say(aW(x.w)),300);
  fb("Toque nas sílabas na ordem da palavra");{const sh=$("#pwShuf");sh.classList.remove("hidden");sh.onclick=()=>{if(S.ok)return;S.got=[];S.opts=shufSeq(S.opts,x.s,S.opts);draw1();fb("🔀 Sílabas embaralhadas! Toque nas sílabas na ordem da palavra.")}}{const r=$("#pwRestart");r.classList.remove("hidden");r.onclick=()=>{S.ok=false;S.got=[];const nb=$("#nextStage");nb.disabled=true;nb.textContent="Próxima ▶";draw1();say(aW(x.w));fb("↻ Vamos recomeçar! O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Toque nas sílabas na ordem.")}}
  $("#pwHelp").onclick=()=>{if(S.ok)return;S.help++;rec(x.w,{help:1});const k=S.opts.findIndex((o,i)=>o===x.s[S.got.length]&&!S.got.some(g=>g.i===i));draw1(k);say([...aW(x.w),{gap:300},...aS(x.s)]);fb("💡 O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. A sílaba brilhando é a próxima.")}}
 function draw1(hint){const S=ST,x=S.list[S.i],n=x.s.length;
@@ -5442,8 +5448,8 @@ function draw1(hint){const S=ST,x=S.list[S.i],n=x.s.length;
  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(S.ok)return;const i=+b.dataset.i;S.got.push({s:S.opts[i],i});say([{k:"s",t:S.opts[i]}]);
   if(S.got.length<n){draw1();return}
   const okk=S.got.map(g=>g.s).join("")===x.w;
-  if(okk){S.ok=true;rec(x.w,{att:1,ok:1});if(S.help===0)rec(x.w,{au:1});celebrateDone();abTick(true);draw1();fb((x.p?"✅ Muito bem! Palavra inventada formada. Leia em voz alta.":"✅ Isso! A palavra é "+x.w+". Leia em voz alta."));setTimeout(()=>say(aW(x.w)),350);if(!S.logged){rec(x.w,{n:1});S.logged=true}const last=S.i+1>=S.list.length;nextBtn(last?"Concluir ▶":"Próxima palavra ▶",()=>{if(last)lvEnd();else{S.i++;word1()}})}
-  else{S.err++;rec(x.w,{att:1,err:1});abTick(false);draw1();document.querySelectorAll(".slot2").forEach(e=>e.classList.add("wrong"));fb("❌ Ainda não. O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra vez.");setTimeout(()=>{if(stage!=="pw"||S.ok)return;S.got=[];draw1();say(aW(x.w))},1000)}})}
+  if(okk){S.ok=true;rec(x.w,{att:1,ok:1});if(S.help===0)rec(x.w,{au:1});celebrateDone();abTick(true);draw1();fb((x.p?"✅ Muito bem! Palavra inventada formada. Leia em voz alta.":"✅ Isso! A palavra é "+x.w+". Leia em voz alta."));setTimeout(()=>say(aW(x.w)),350);if(!S.logged){rec(x.w,{n:1});S.logged=true}const last=S.i+1>=S.list.length;const rfp=last&&window.Reforco&&Reforco.pwPend(S);nextBtn(last&&!rfp?"Concluir ▶":"Próxima palavra ▶",()=>{if(last){if(window.Reforco&&Reforco.pwMore(S)){S.i++;word1()}else{if(S.rfOn){S.rfOn=false;if(window.Reforco)Reforco.pwEnd(S)}lvEnd()}}else{S.i++;word1()}});if(rfp)setTimeout(()=>{const n=$("#nextStage");if(stage==="pw"&&S.ok&&n&&!n.disabled)n.click()},Reforco.ms)}
+  else{S.err++;if(!S.rfOn&&window.Reforco)Reforco.fmW(S);rec(x.w,{att:1,err:1});abTick(false);draw1();document.querySelectorAll(".slot2").forEach(e=>e.classList.add("wrong"));fb("❌ Ainda não. O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra vez.");setTimeout(()=>{if(stage!=="pw"||S.ok)return;S.got=[];draw1();say(aW(x.w))},1000)}})}
 function lvEnd(){const p=active(),l=ST.lv,all=doneN(p,l)>=inLv(l).length;$("#appMain").innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>${all?"Nível concluído!":"Muito bem!"}</h1><p>${l}. ${LVN[l][0]} — ${doneN(p,l)} de ${inLv(l).length} palavras.</p><div class="row" style="justify-content:center"><button class="primary" id="a1">${all&&l<12?"Próximo nível":"Continuar"}</button><button class="secondary" id="a2">Voltar à trilha</button></div></section>`;document.body.classList.remove("game-mode");
  celebrateDone();$("#a1").onclick=()=>all&&l<12?startLv(l+1):startLv(l);$("#a2").onclick=()=>trail(l<=4?"simples_montar":"complexas_montar")}
 /* ---- quizzes: escuta com alternativas semelhantes, RR/SS e pseudopalavras ---- */
@@ -5472,17 +5478,17 @@ function startQ(kind){let qs;
  else{const lim=qLim(1,4);qs=makeQs(kind,x=>x.lv<=lim)}
  if(qs.length<3){alert("Ainda há poucas palavras para esta atividade.");return}Q={kind,qs,i:0,ok:0,err:0,help:0,att:0};qn()}
 function qn(){const Z=Q,q=Z.qs[Z.i];Z.first=true;Z.done=false;Z.off=new Set();const reshuf=()=>{const o=q.opts.slice();let t=0;do{q.opts=shuf(o)}while(t++<10&&o.length>1&&q.opts.join("|")===o.join("|"))};
- shell(`Pergunta ${Z.i+1} de ${Z.qs.length}`,QT[Z.kind],()=>trail());
+ shell(`Pergunta ${Z.i+1} de ${Z.qs.length}`,QT[Z.kind],()=>trail());if(Z.rfOn&&Z.i>=Z.rfStart&&window.Reforco)Reforco.badge(Z.i-Z.rfStart+1,Z.qs.length-Z.rfStart);
  const draw=()=>{$("#stageBody").innerHTML=`${ori(Z.kind==="mix"?ori3("Fale a palavra solicitada e peça ao aprendente que a selecione. Após concluir, a imagem será exibida; incentive-o a ler a palavra em voz alta. Quando a imagem não for apresentada, esta é uma palavra inventada.",`Fale <b class="pw-hl">${esc(q.t)}</b>.`):ori2(`<b class="pw-hl">${esc(q.t)}</b>`,(q.k||Z.kind)==="pse"?"Toque na palavra inventada que o(a) mediador(a) falou.":"Toque na palavra que o(a) mediador(a) falou."))}<div class="pw-row"><div class="board build"><div class="opts" style="--n:${q.opts.length}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" style="--len:${o.length}" ${Z.done||Z.off.has(o)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button>${Z.done&&q.x.p?`<div class="slots" style="--n:${q.x.s.length}">${q.x.s.map((sy,i)=>`<div class="slot-wrap"><button type="button" class="slot2 ok" style="color:${COL[i%4]}">${esc(sy)}</button></div>`).join("")}</div>`:""}</div>${Z.done?`<div class="fig-box">${fig(q.x)}</div>`:"<div></div>"}</div></div>`;
   $("#pwEar").onclick=()=>verPalavra(q.t);
-  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;Z.att++;
-   if(q.opts[i]===q.t){Z.done=true;if(Z.first)Z.ok++;celebrateDone();abTick(true);draw();fb("✅ Isso mesmo: "+q.t+"!");setTimeout(()=>say(aW(q.t)),300);const last=Z.i+1>=Z.qs.length;nextBtn(last?"Ver resultado ▶":"Próxima ▶",()=>{if(last)qEnd();else{Z.i++;qn()}})}
-   else{Z.first=false;Z.err++;abTick(false);reshuf();draw();fb("❌ O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra opção.");say(aW(q.t))}})};
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const inRfQ=Z.rfOn&&Z.i>=Z.rfStart;if(inRfQ)Z.rfAt=(Z.rfAt||0)+1;else Z.att++;
+   if(q.opts[i]===q.t){Z.done=true;if(Z.first){if(inRfQ)Z.rfOk=(Z.rfOk||0)+1;else Z.ok++}celebrateDone();abTick(true);draw();fb("✅ Isso mesmo: "+q.t+"!");setTimeout(()=>say(aW(q.t)),300);const last=Z.i+1>=Z.qs.length;const rfq=last&&window.Reforco&&Reforco.qPend(Z);nextBtn(last&&!rfq?"Ver resultado ▶":"Próxima ▶",()=>{if(last){if(window.Reforco&&Reforco.qMore(Z)){Z.i++;qn()}else qEnd()}else{Z.i++;qn()}});if(rfq)setTimeout(()=>{const n=$("#nextStage");if(stage==="pw"&&Z.done&&n&&!n.disabled)n.click()},Reforco.ms)}
+   else{Z.first=false;if(inRfQ){Z.rfEr=(Z.rfEr||0)+1;if(window.Reforco)Reforco.fmiss(Z,q.t)}else{Z.err++;if(window.Reforco)Reforco.fmQ(Z)}abTick(false);reshuf();draw();fb("❌ O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra opção.");say(aW(q.t))}})};
  draw();setTimeout(()=>say(aW(q.t)),300);fb("Toque na palavra que o(a) mediador(a) falou");
  {const r=$("#pwRestart");r.classList.remove("hidden");r.title="Refazer a atividade";r.setAttribute("aria-label","Refazer a atividade");r.onclick=()=>{if((Z.i>0||Z.done)&&!confirm("Refazer a atividade desde o início?"))return;startQ(Z.kind)}}
  {const sh=$("#pwShuf");sh.classList.remove("hidden");sh.onclick=()=>{if(Z.done)return;const o=q.opts.slice();let t=0;do{q.opts=shuf(o.slice())}while(t++<20&&o.length>1&&q.opts.join("|")===o.join("|"));draw();fb("🔀 Palavras embaralhadas! Toque na palavra que o(a) mediador(a) falou.")}}
  $("#pwHelp").onclick=()=>{if(Z.done)return;const w=q.opts.filter(o=>o!==q.t&&!Z.off.has(o));if(w.length>1){Z.off.add(w[0]);Z.help++}else Z.help++;draw();say(aW(q.t));fb("💡 Tirei uma opção. O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA.")}}
-function qEnd(){const Z=Q;recQ(Z.kind,{att:Z.att,ok:Z.ok,err:Z.err,help:Z.help,n:1});document.body.classList.remove("game-mode");
+function qEnd(){const Z=Q;if(Z.rfOn){Z.rfOn=false;if(window.Reforco)Reforco.qEnd(Z)}recQ(Z.kind,{att:Z.att,ok:Z.ok,err:Z.err,help:Z.help,n:1});document.body.classList.remove("game-mode");
  $("#appMain").innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>${QT[Z.kind]}</h1><p>Atividade concluída! Você conseguiu!</p><div class="row" style="justify-content:center"><button class="primary" id="a1">Jogar de novo</button><button class="secondary" id="a2">Voltar à trilha</button></div></section>`;
  celebrateDone();$("#a1").onclick=()=>startQ(Z.kind);$("#a2").onclick=()=>trail()}
 /* ---- lição RR e SS ---- */
@@ -6480,6 +6486,14 @@ set();
 .grp-ov-row .grp-ov-t strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp-ov-row .grp-ov-t small{display:block;color:#53657a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp-sum li{padding:8px 0;border-bottom:1px solid #e1e7ef}
+.grp-st{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:20px;font-size:.74rem;font-weight:800;vertical-align:middle;white-space:nowrap}
+.grp-st.ok{background:#e3f6e8;border:1px solid #8fd1a1;color:#1d5c32}
+.grp-st.wait{background:#fff4d6;border:1px solid #e6c56a;color:#6a4d00}
+.grp-prog{margin:4px 0 10px;font-size:.92rem;color:#244767}
+.rf-badge{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:20px;background:#fff4d6;border:1px solid #e6c56a;color:#6a4d00;font-size:.74rem;font-weight:800;vertical-align:middle;white-space:nowrap}
+.rf-rel{margin-top:14px}.rf-rel li{padding:6px 0;border-bottom:1px solid #e1e7ef}
+.rf-ficha{margin:10px 0 14px;padding:10px 14px;border-radius:12px;background:#f3f8ff;border:1px solid #b9d2ee;border-left:6px solid #3b82c4}
+.rf-ficha h2{margin:0 0 6px;font-size:1.05rem}.rf-ficha p{margin:4px 0}
 #grpOv .cfg-box{min-width:0;max-width:100%;box-sizing:border-box;overflow-x:hidden}
 #grpOv .grp-ov-list,#grpOv .grp-ov-row,#grpOv .row{min-width:0;max-width:100%}
 #grpOv .row button{flex:1 1 auto}
@@ -6634,7 +6648,7 @@ function build(){var L=LIVE;if(!L||!BLD[L.e])return null;try{return BLD[L.e](L)}
 function capture(){
   if(!LIVE)return;var p=active();if(!p)return;var r=build();if(!r)return;
   if(r.drop){var c0=p.cont;if(c0&&c0.it&&c0.it[r.drop]){delete c0.it[r.drop];if(c0.ult===r.drop){var l=latest(p);c0.ult=l?l.key:null}dirty=true}return}
-  var c=cont(p),prev=c.it[r.key];
+  r.st=pack(r.st);var c=cont(p),prev=c.it[r.key];
   if(prev&&prev.lab===r.lab&&JSON.stringify(prev.st)===JSON.stringify(r.st)){if(c.ult!==r.key){c.ult=r.key;prev.at=iso();dirty=true}noteSess(p,r);return}
   c.it[r.key]={e:r.e,lab0:r.lab0,lab:r.lab,at:iso(),st:r.st};c.ult=r.key;trim(c);noteSess(p,r);dirty=true;
 }
@@ -6687,13 +6701,13 @@ var MENU={ /* abre o menu do próprio cartão quando a retomada exata não for p
   ds:function(){dsOpen()},pw:function(st){startCategory(st.cat)}
 };
 function resumeCont(p,key){
-  var c=p&&p.cont;key=key||(c&&c.ult);var it=c&&c.it&&c.it[key];
-  if(!it||!it.st||!RES[it.e]){renderStudentMenu();return false}
+  var c=p&&p.cont;key=key||(c&&c.ult);var it=c&&c.it&&c.it[key],st=it?unpack(it.st):null;
+  if(!it||!st||!RES[it.e]){renderStudentMenu();return false}
   activeId=p.id;
-  try{RES[it.e](it.st,p);return true}
+  try{RES[it.e](st,p);return true}
   catch(err){
     console.warn("Atendimento em grupo: não foi possível reabrir o ponto exato; abrindo o menu da atividade",err);
-    try{MENU[it.e](it.st)}catch(e2){renderStudentMenu()}
+    try{MENU[it.e](st)}catch(e2){renderStudentMenu()}
     return false;
   }
 }
@@ -6737,6 +6751,16 @@ function grpFinish(){
 function plain(){document.body.classList.remove("game-mode");try{if(typeof flStop==="function")flStop()}catch(e){}clearTimeout(autoTimer)}
 function durTxt(i,f){var m=Math.max(0,Math.round((new Date(f)-new Date(i))/60000));if(m<1)return "menos de 1 min";var h=Math.floor(m/60);return (h?h+" h ":"")+(m%60)+" min"}
 function actTxt(p){var l=latest(p);return l?l.lab:"Nenhuma atividade em andamento"}
+/* Participação na sessão: lida do registro que cada criança já guarda de si (p.cont.sess); nada é compartilhado entre crianças. */
+function partInfo(S,p){var e=((p&&p.cont&&p.cont.sess)||[]).filter(function(x){return x.id===S.s.id})[0];var n=e&&e.acts?e.acts.length:0;return {did:n>0,n:n}}
+function stTag(S,id){var p=P(id);if(!p)return "";var i=partInfo(S,p);
+  if(id===curOf(S))return i.did?'<span class="grp-st ok">✔ já participou</span>':"";
+  return i.did?'<span class="grp-st ok">✔ já participou</span>':'<span class="grp-st wait">⏳ aguardando</span>'}
+function stCount(S){var ids=liveIds(S),d=0;ids.forEach(function(id){if(partInfo(S,P(id)).did)d++});return {d:d,n:ids.length}}
+/* Firestore não aceita lista dentro de lista: se algum motor guardar isso no ponto de retomada, ele é empacotado e desempacotado ao retomar. */
+function hasNested(o){var bad=false;(function w(v){if(bad)return;if(Array.isArray(v)){for(var i=0;i<v.length;i++){if(Array.isArray(v[i])){bad=true;return}w(v[i])}}else if(v&&typeof v==="object"){Object.keys(v).forEach(function(k){w(v[k])})}})(o);return bad}
+function pack(st){return hasNested(st)?{__j:JSON.stringify(st)}:st}
+function unpack(st){if(st&&typeof st.__j==="string"){try{return JSON.parse(st.__j)}catch(e){return null}}return st}
 function grpSetup(){
   leave();plain();stage="grp-setup";syncTeacherHeader();
   var kids=kidsOfClass(),sel=[];
@@ -6758,13 +6782,14 @@ function grpManager(){
   var others=kidsOfClass().filter(function(p){return s.pids.indexOf(p.id)<0});
   m.innerHTML='<section class="panel"><div class="topline"><div><h1>👥 Atendimento em grupo</h1><p class="muted">'+X(s.nome)+'</p></div><div class="topline-actions"><button class="secondary" id="gmBack" type="button">← Grupos</button></div></div>'
    +'<p><b>Vez de:</b> '+X(cur?P(cur).name:"—")+(nx?' &nbsp;·&nbsp; <b>Próxima:</b> '+X(P(nx).name):"")+'</p>'
+   +(function(){var k=stCount(S);return '<p class="grp-prog"><b>Já participaram:</b> '+k.d+' de '+k.n+' &nbsp;·&nbsp; <b>Aguardando:</b> '+(k.n-k.d)+'</p>'})()
    +'<div class="grp-top"><button class="primary" id="gmNext" type="button" '+(nx?"":"disabled")+'>▶ Próxima criança</button>'
    +'<button class="secondary" id="gmPrev" type="button" '+((s.ant&&ids.indexOf(s.ant)>=0&&s.ant!==cur)?"":"disabled")+'>◀ Criança anterior</button>'
    +'<button class="secondary" id="gmChange" type="button" '+(cur?"":"disabled")+'>🔄 Mudar atividade de '+X(cur?first(P(cur).name):"")+'</button>'
    +'<button class="secondary" id="gmAdd" type="button" '+(others.length?"":"disabled")+'>➕ Incluir participante</button>'
    +'<button class="ghost" id="gmEnd" type="button">✔ Finalizar atendimento</button></div>'
    +'<div class="grp-list">'+ids.map(function(id,i){var p=P(id),c=id===cur,n=id===nx&&!c;
-      return '<div class="grp-card'+(c?" cur":n?" nxt":"")+'"><span class="grp-num">'+(i+1)+'</span><div class="grp-name">'+X(p.name)+(c?'<span class="grp-tag">▶ na vez</span>':n?'<span class="grp-tag">⏭ próxima</span>':"")+'</div>'
+      return '<div class="grp-card'+(c?" cur":n?" nxt":"")+'"><span class="grp-num">'+(i+1)+'</span><div class="grp-name">'+X(p.name)+(c?'<span class="grp-tag">▶ na vez</span>':n?'<span class="grp-tag">⏭ próxima</span>':"")+stTag(S,id)+'</div>'
        +'<div class="grp-act">'+X(actTxt(p))+'</div><div class="grp-btns">'
        +(c?'':'<button class="secondary" data-go="'+X(id)+'" type="button">Atender agora</button>')
        +(hasCont(p)?'<button class="'+(c?"primary":"ghost")+'" data-cont="'+X(id)+'" type="button">▶ Continuar de onde parou</button>':'')
@@ -6799,13 +6824,14 @@ function addOv(S){
   qa("[data-add]",ov).forEach(function(b){b.onclick=function(){S.s.pids.push(b.dataset.add);saveClasses();closeOv();if(stage==="grp")grpManager();else openOv()}});
   q("#gaClose",ov).focus();
 }
+function fichaLn(id){try{var p=P(id),t=(window.Reforco&&Reforco.fichaTxt)?Reforco.fichaTxt(p):"";return t?'<br><span class="small">📌 Próxima sessão: '+X(t)+'</span>':""}catch(e){return ""}}
 function grpSummary(s){
   plain();stage="grp-fim";syncTeacherHeader();
   var m=q("#appMain");
   m.innerHTML='<section class="panel"><div class="topline"><div><h1>✔ Atendimento finalizado</h1><p class="muted">'+X(s.nome)+' · '+X(fmt(s.ini))+' a '+X(fmt(s.fim))+'</p></div></div>'
-   +'<p><b>Duração:</b> '+X(durTxt(s.ini,s.fim))+' &nbsp;·&nbsp; <b>Crianças:</b> '+(s.sint||[]).length+' &nbsp;·&nbsp; <b>Trocas de criança:</b> '+(s.trocas||0)+'</p>'
+   +'<p><b>Duração:</b> '+X(durTxt(s.ini,s.fim))+' &nbsp;·&nbsp; <b>Crianças:</b> '+(s.sint||[]).length+' &nbsp;·&nbsp; <b>Participaram:</b> '+(s.sint||[]).filter(function(x){return x.acts&&x.acts.length}).length+' &nbsp;·&nbsp; <b>Trocas de criança:</b> '+(s.trocas||0)+'</p>'
    +'<p class="muted small">Síntese administrativa da sessão. Os resultados pedagógicos continuam separados no relatório individual de cada criança, e o ponto de continuidade de cada uma foi guardado no próprio perfil.</p>'
-   +'<ul class="rel-list grp-sum" style="list-style:none;padding:0">'+(s.sint||[]).map(function(x){return '<li><b>'+X(x.nome)+'</b><br><span class="muted small">'+(x.acts.length?x.acts.map(X).join(" · "):"Sem atividade registrada nesta sessão")+'</span></li>'}).join("")+'</ul>'
+   +'<ul class="rel-list grp-sum" style="list-style:none;padding:0">'+(s.sint||[]).map(function(x){return '<li><b>'+X(x.nome)+'</b><br><span class="muted small">'+(x.acts.length?x.acts.map(X).join(" · "):"Sem atividade registrada nesta sessão")+'</span>'+fichaLn(x.pid)+'</li>'}).join("")+'</ul>'
    +'<div class="row" style="margin-top:12px"><button class="primary" id="gsOk" type="button">Voltar aos grupos</button></div></section>';
   q("#gsOk").onclick=renderClassDashboard;
 }
@@ -6817,7 +6843,7 @@ function openOv(){
   var ids=liveIds(S),cur=curOf(S),ov=document.createElement("div");ov.className="cfg-ov";ov.id="grpOv";
   var nx=nextOf(S),ant=S.s.ant&&ids.indexOf(S.s.ant)>=0&&S.s.ant!==cur?S.s.ant:null;
   ov.innerHTML='<div class="cfg-box" role="dialog" aria-modal="true" aria-labelledby="goT"><h2 id="goT">👥 Atendimento em grupo</h2><p class="muted small" style="margin:0 0 6px">'+X(S.s.nome)+'</p><div class="grp-ov-list">'
-   +ids.map(function(id){var p=P(id),c=id===cur;return '<div class="grp-ov-row'+(c?" cur":"")+'"><div class="grp-ov-t"><strong>'+(c?"▶ ":"")+X(p.name)+(id===nx&&!c?" · próxima":"")+'</strong><small>'+X(actTxt(p))+'</small></div>'
+   +ids.map(function(id){var p=P(id),c=id===cur;return '<div class="grp-ov-row'+(c?" cur":"")+'"><div class="grp-ov-t"><strong>'+(c?"▶ ":"")+X(p.name)+(id===nx&&!c?" · próxima":"")+'</strong>'+stTag(S,id)+'<small>'+X(actTxt(p))+'</small></div>'
      +(c?'':'<button class="primary" data-go="'+X(id)+'" type="button">Atender</button>')+'</div>'}).join("")
    +'</div><div class="row"><button class="secondary" id="goPrev" type="button" '+(ant?"":"disabled")+'>◀ Anterior</button><button class="secondary" id="goNext" type="button" '+(nx?"":"disabled")+'>Próxima ▶</button><button class="secondary" id="goChange" type="button">🔄 Mudar atividade</button></div>'
    +'<div class="cfg-actions"><button class="ghost" id="goPanel" type="button">📋 Painel completo</button><button class="ghost" id="goClose" type="button">Fechar</button></div></div>';
@@ -6958,6 +6984,205 @@ window.addEventListener("pagehide",function(){try{capture()}catch(e){}flush()});
 setInterval(function(){if(dirty)flush()},20000);
 
 window.AtendGrupo={abrir:grpManager,iniciar:grpSetup,sessao:function(){var S=sessInfo();return S?S.s:null},retomar:function(id){var p=P(id||activeId);if(p)return resumeCont(p)},ponto:function(id){var p=P(id||activeId);return p&&p.cont?p.cont:null}};
+})();
+</script>
+<script id="reforco-erros">
+/* ===== REFORÇO DOS ITENS ERRADOS =====
+   Ao terminar a passada normal de um bloco de tocar/marcar (ou o Ditado), os itens em que a criança errou voltam REPS vezes,
+   misturados com os demais itens do mesmo conjunto, numa única rodada de reforço. Não vale para Treino de leitura nem Leitura fluente.
+   - Os acertos e erros do reforço NÃO entram nos totais da atividade (S.hit/S.err, a.acertos/a.erros, tentativas da etapa, rec/recQ): ficam em p.reforco.h.
+   - O estado (itens com erro, rodada de reforço) fica dentro do estado que cada motor já tem, por isso o atendimento em grupo retoma de onde parou. */
+(function(){
+"use strict";
+if(window.Reforco)return;
+function reps(){try{var p=active(),v=p&&p.cfg&&+p.cfg.reforcoReps;return v===3?3:2}catch(e){return 2}}
+function q1(s){return document.querySelector(s)}
+function X(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function auto(){try{return typeof recMode==="function"?recMode()==="auto":true}catch(e){return true}}
+function sh(a){if(typeof shuffle==="function")return shuffle(a);for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function cl(v){return v!==null&&typeof v==="object"?JSON.parse(JSON.stringify(v)):v}
+function lab(x){if(x==null)return "";if(typeof x==="string")return x;var v=x.w||x.t||x.c||x.from||(x.a&&x.b?x.a+" / "+x.b:"")||"";return typeof v==="string"?v:String(v)}
+/* rodada: cada item errado REPS vezes + alguns dos demais itens; nunca o mesmo item em sequência (quando houver alternativa) */
+function plan(items,badIdx){
+  var bs={};badIdx.forEach(function(i){bs[i]=1});
+  var ent=[],oth=[];
+  var nr=reps();badIdx.forEach(function(i){for(var r=0;r<nr;r++)ent.push({k:i,v:items[i]})});
+  items.forEach(function(v,i){if(!bs[i])oth.push({k:i,v:v})});
+  oth=sh(oth).slice(0,Math.min(oth.length,Math.max(2,badIdx.length)));
+  ent=ent.concat(oth);
+  var last=items.length-1;
+  function ok(a){if(a.length&&a[0].k===last&&a.length>1&&a.some(function(e){return e.k!==last}))return false;for(var i=1;i<a.length;i++)if(a[i].k===a[i-1].k)return false;return true}
+  var t=0;do{sh(ent)}while(!ok(ent)&&t++<400);
+  if(!ok(ent)){ /* arranjo guloso */
+    var pool=ent.slice(),out=[],prev=last;
+    while(pool.length){var j=-1;for(var i=0;i<pool.length;i++)if(pool[i].k!==prev){j=i;break}if(j<0)j=0;var e=pool.splice(j,1)[0];out.push(e);prev=e.k}
+    ent=out}
+  return ent.map(function(e){return cl(e.v)})}
+function registrar(r){
+  try{var p=active();if(!p)return;var d=p.reforco=p.reforco||{v:1,h:[]};if(!Array.isArray(d.h))d.h=[];
+    r.at=new Date().toISOString();d.h.push(r);if(d.h.length>60)d.h=d.h.slice(-60);saveProfiles()}catch(e){console.warn("Reforço: registro",e)}}
+function badge(n,t){
+  var h=q1("#game .hud-title");if(!h)return;var cnt=false;
+  if(n>0&&t>0){
+    var st=h.querySelector("strong");
+    if(st&&/^(Pergunta|Palavra|Letra)\s+\d+\s+de\s+\d+$/.test(st.textContent.trim())){st.textContent="Reforço "+n+" de "+t;cnt=true}
+    var sb=h.querySelector(".hud-sub");
+    if(sb&&/\d+ de \d+\s*$/.test(sb.textContent)&&sb.textContent.indexOf("Reforço")<0){sb.textContent=sb.textContent.replace(/\d+ de \d+\s*$/,"Reforço "+n+" de "+t);cnt=true}}
+  var b=h.querySelector(".rf-badge");
+  if(!b){b=document.createElement("span");b.className="rf-badge";h.appendChild(b)}
+  b.textContent=cnt?"🔁":"🔁 Reforço"}
+function pfx(){var b=document.getElementById("abFb");if(b&&b.textContent.indexOf("Reforço")<0)b.textContent="🔁 Reforço: "+b.textContent}
+
+/* ---- API usada pelos trechos dos blocos que têm código próprio (famílias, palavras) ---- */
+function famMore(L){
+  if(!L||L.rf!=null||!L.bad)return false;
+  var items=L.order.slice(),idx=[];items.forEach(function(v,i){if(L.bad[v])idx.push(i)});
+  if(!idx.length)return false;
+  var lst=plan(items,idx);
+  L.rfLab=idx.map(function(i){return items[i]});L.rf=items.length;L.rfOk=0;L.rfEr=0;L.order=items.concat(lst);return true}
+function famEnd(L,onde){registrar({onde:onde,itens:(L.rfLab||[]).slice(),ac:L.rfOk||0,er:L.rfEr||0,ainda:Object.keys(L.rfMiss||{})})}
+function fmiss(o,k){try{(o.rfMiss=o.rfMiss||{})[k]=1}catch(e){}}
+function fm(L,key){if(!auto()||L.rf!=null)return;(L.bad=L.bad||{})[key]=1}
+function fmW(S){if(!auto()||S.rfOn)return;(S.bad=S.bad||{})[S.i]=1}
+function pwMore(S){
+  if(!S||S.rfDone||S.rfOn||!S.bad)return false;
+  var base=S.i0||0,items=S.list.slice(base),idx=Object.keys(S.bad).map(function(n){return +n-base}).filter(function(i){return i>=0&&i<items.length});
+  if(!idx.length)return false;
+  var lst=plan(items,idx);
+  S.rfDone=1;S.rfOn=1;S.rfStart=S.list.length;S.rfLab=idx.map(function(i){return lab(items[i])});S.rfOk=0;S.rfEr=0;S.list=S.list.concat(lst);return true}
+function pwEnd(S){registrar({onde:"Sílabas e palavras • Nível "+S.lv+" • Junte as sílabas",itens:(S.rfLab||[]).slice(),ac:S.rfOk||0,er:S.rfEr||0,ainda:Object.keys(S.rfMiss||{})})}
+function pwPend(S){return !!(S&&!S.rfDone&&!S.rfOn&&S.bad&&Object.keys(S.bad).some(function(n){return +n>=(S.i0||0)&&+n<S.list.length}))}
+function qPend(Z){return !!(Z&&!Z.rfDone&&!Z.rfOn&&Z.bad&&Object.keys(Z.bad).length)}
+function fmQ(Z){if(!auto()||Z.rfOn)return;(Z.bad=Z.bad||{})[Z.i]=1}
+function qMore(Z){
+  if(!Z||Z.rfDone||Z.rfOn||!Z.bad)return false;
+  var items=Z.qs.slice(),idx=Object.keys(Z.bad).map(Number).filter(function(i){return i<items.length});
+  if(!idx.length)return false;
+  var lst=plan(items,idx);
+  Z.rfDone=1;Z.rfOn=1;Z.rfStart=items.length;Z.rfLab=idx.map(function(i){return lab(items[i])});Z.rfOk=0;Z.rfEr=0;Z.rfAt=0;Z.qs=Z.qs.concat(lst);return true}
+function qEnd(Z){registrar({onde:"Sílabas e palavras • "+(({esc:"Qual palavra você ouviu?",mix:"Qual palavra você ouviu?",rr:"R, RR e SS",pse:"Palavras inventadas"})[Z.kind]||"Perguntas"),itens:(Z.rfLab||[]).slice(),ac:Z.rfOk||0,er:Z.rfEr||0,ainda:Object.keys(Z.rfMiss||{})})}
+
+/* ---- motores de fila (Consciência fonológica e Ditado, Alfabeto, Sons das letras) ---- */
+var E={
+ fn:{get:function(){return typeof FN!=="undefined"?FN:null},arr:"qs",round:"fnRound",fin:"fnFinish",
+     lab:function(S){try{var e=FN_ET.filter(function(x){return x[0]===S.et})[0];return "Consciência fonológica • "+(e?e[2]:S.et)+(S.et==="rimas"?" • Bloco "+S.k:" • nível "+S.k)}catch(x){return "Consciência fonológica"}}},
+ ab:{get:function(){return typeof AB!=="undefined"?AB:null},arr:"queue",round:"abRound",fin:"abFinish",
+     lab:function(S){return "Alfabeto • "+(S.game==="caca"?"Caça-Letras":"Qual letra começa?")+" • nível "+S.level}},
+ sg:{get:function(){return typeof SG!=="undefined"?SG:null},arr:"queue",round:"sgRound",fin:"sgFinish",
+     lab:function(S){try{return "Alfabeto • Sons das letras • "+(SG_NAME[S.kind]||S.kind)}catch(x){return "Alfabeto • Sons das letras"}}}
+};
+function wrapFin(k){
+  var d=E[k],o=window[d.fin];if(typeof o!=="function"||o.__rf)return;
+  var f=function(){
+    var S=d.get();
+    if(S&&Array.isArray(S[d.arr])){
+      if(S.rfOn){S.rfOn=false;registrar({onde:d.lab(S),itens:(S.rfLab||[]).slice(),ac:S.rfHit||0,er:S.rfErr||0,ainda:Object.keys(S.rfMiss||{})});return o.apply(this,arguments)}
+      if(!S.rfDone&&S.bad){
+        var items=S[d.arr],idx=Object.keys(S.bad).map(Number).filter(function(i){return i<items.length});
+        if(idx.length){
+          var lst=plan(items,idx);
+          S.rfDone=1;S.rfOn=1;S.rfStart=items.length;S.rfLab=idx.map(function(i){return lab(items[i])});S.rfHit=0;S.rfErr=0;
+          Array.prototype.push.apply(items,lst);S.i=S.rfStart;
+          try{window[d.round]();pfx()}catch(e){console.warn("Reforço: rodada",e)}
+          return}
+      }
+    }
+    return o.apply(this,arguments)};
+  f.__rf=1;window[d.fin]=f}
+wrapFin("fn");wrapFin("ab");wrapFin("sg");
+/* Entrada automática no reforço: ao acertar o último item da passada normal, se houver itens com erro, a rodada de reforço
+   começa sozinha (sem botão "Concluir"), depois de um instante para a criança ver que acertou. */
+var AUTO_MS=800;
+function pend(S,arr){return !!(S&&Array.isArray(S[arr])&&!S.rfDone&&!S.rfOn&&S.bad&&Object.keys(S.bad).some(function(i){return +i<S[arr].length}))}
+function curEng(){var g=document.getElementById("game");
+  if(g&&g.classList.contains("fn-ctx")&&typeof FN!=="undefined"&&FN&&FN.qs)return {S:FN,arr:"qs"};
+  if(typeof AB!=="undefined"&&AB&&AB.queue)return {S:AB,arr:"queue"};
+  if(typeof SG!=="undefined"&&SG&&SG.queue)return {S:SG,arr:"queue"};
+  return null}
+(function(){var o=window.abEnableNext;if(typeof o!=="function"||o.__rf)return;
+  var f=function(label,fn){var c=null;try{c=curEng()}catch(e){}
+    var go=!!(c&&c.S.i+1>=c.S[c.arr].length&&pend(c.S,c.arr));
+    var r=o.call(this,go?"Próxima ▶":label,fn);
+    if(go)setTimeout(function(){var n=document.getElementById("abNext");if(n&&!n.disabled&&n.onclick===fn)n.click()},AUTO_MS);
+    return r};f.__rf=1;window.abEnableNext=f})();
+/* o reforço mostra o selo 🔁 em cada pergunta da rodada */
+["fnRound","abCacaRound","abInicialRound","sgRound"].forEach(function(n){
+  var o=window[n];if(typeof o!=="function"||o.__rfb)return;
+  var f=function(){var r=o.apply(this,arguments);try{var S=(typeof FN!=="undefined"&&FN&&FN.rfOn&&n==="fnRound")?FN:(typeof AB!=="undefined"&&AB&&AB.rfOn&&/^ab/.test(n))?AB:(typeof SG!=="undefined"&&SG&&SG.rfOn&&n==="sgRound")?SG:null;if(S&&S.i>=S.rfStart)badge(S.i-S.rfStart+1,(S.qs||S.queue).length-S.rfStart)}catch(e){}return r};
+  f.__rfb=1;window[n]=f});
+/* marcação do erro (da criança, não da demonstração) e desvio da contagem durante o reforço */
+(function(){var o=window.fnBad;if(typeof o!=="function"||o.__rf)return;
+  var f=function(msg){var S=typeof FN!=="undefined"?FN:null;
+    if(S&&S.rfOn){S.rfErr=(S.rfErr||0)+1;S.re=(S.re||0)+1;try{fmiss(S,lab(S.qs[S.i]))}catch(e){}if(typeof abMsg==="function")abMsg(msg);return}
+    if(S&&S.qs&&auto()){S.bad=S.bad||{};S.bad[S.i]=1}
+    return o.apply(this,arguments)};f.__rf=1;window.fnBad=f})();
+(function(){var o=window.cntErr;if(typeof o!=="function"||o.__rf)return;
+  var f=function(S){if(S&&S.rfOn){S.rfErr=(S.rfErr||0)+1;try{fmiss(S,lab(S.queue[S.i]))}catch(e){}return}
+    if(S&&S.queue&&auto()){S.bad=S.bad||{};S.bad[S.i]=1}
+    return o.apply(this,arguments)};f.__rf=1;window.cntErr=f})();
+(function(){var o=window.cntHit;if(typeof o!=="function"||o.__rf)return;
+  var f=function(S){if(S&&S.rfOn){S.rfHit=(S.rfHit||0)+1;return}return o.apply(this,arguments)};f.__rf=1;window.cntHit=f})();
+(function(){var o=window.abLog;if(typeof o!=="function"||o.__rf)return;
+  var f=function(){var a=(typeof AB!=="undefined"&&AB&&AB.rfOn),s=(typeof SG!=="undefined"&&SG&&SG.rfOn);if(a||s)return;return o.apply(this,arguments)};f.__rf=1;window.abLog=f})();
+
+
+/* ---- ⚙️: quantas vezes cada item errado volta (por participante; padrão 2) ---- */
+function cfgInject(ov){
+  if(!ov||ov.querySelector("#cfgReforco"))return;var p=active();if(!p)return;
+  var cur=(p.cfg&&+p.cfg.reforcoReps===3)?"3":"2";
+  var box=document.createElement("div");box.id="cfgReforco";
+  box.innerHTML='<div class="cfg-sec"><b>🔁 Reforço dos itens errados</b><span>Ao fim de um bloco, os itens em que houve erro voltam misturados aos demais. Escolha quantas vezes cada item errado volta.</span></div><div class="cfg-delay cfg-letter">'
+   +[["2","2 vezes (padrão)"],["3","3 vezes"]].map(function(d){return '<label><input type="radio" name="cfgRF" value="'+d[0]+'"'+(cur===d[0]?" checked":"")+'>'+d[1]+'</label>'}).join("")+'</div>';
+  var act=ov.querySelector(".cfg-actions");
+  if(act&&act.parentNode)act.parentNode.insertBefore(box,act);else(ov.querySelector(".cfg-box")||ov).appendChild(box);
+  var ok=ov.querySelector("#cfgOk");
+  if(ok)ok.addEventListener("click",function(){var r=ov.querySelector("input[name=cfgRF]:checked");if(!r)return;var q=active();if(!q)return;q.cfg=Object.assign({},q.cfg,{reforcoReps:r.value==="3"?3:2});try{saveProfiles()}catch(e){}})}
+if(window.MutationObserver)new MutationObserver(function(){var o=document.getElementById("cfgOv");if(o)cfgInject(o)}).observe(document.body,{childList:true});
+
+/* ---- ficha "Para a próxima sessão" (só para o mediador: relatório individual e síntese do grupo; nunca na tela da criança) ----
+   Junta (a) itens que ainda erraram na rodada de reforço (últimos registros) e (b) itens com dificuldade confirmada no registro silencioso do app
+   (2 ou mais ocorrências de erro/pista/demonstração) que ainda não tiveram acertos seguidos. Erro isolado não entra: só é observado. */
+var NMF={"fn:rimas":"Rimas","fn:silabas":"Sílabas","fn:inicial":"Som inicial","fn:ditado":"Ditado","fn:caixas":"Sons da palavra","fn:igual":"Igual ou diferente","fn:troca":"Troca de sons","fn:juntar":"Juntar sons","ab:caca":"Caça-letras","ab:inicial":"Letra inicial","pw":"Sílabas e palavras"};
+function nmF(k){return NMF[k]||(String(k).indexOf("sg:")===0?"Sons e letras":k)}
+function ficha(p){
+  var out={ainda:[],grupos:[],todos:[],temDados:false};if(!p)return out;
+  var h=(p.reforco&&Array.isArray(p.reforco.h))?p.reforco.h:[];if(h.length)out.temDados=true;
+  var seen={};
+  h.slice(-6).forEach(function(r){(r.ainda||[]).forEach(function(x){if(x&&!seen["a|"+x]){seen["a|"+x]=1;out.ainda.push(x)}})});
+  var R=null;try{R=window.medApoioResumo?window.medApoioResumo(p):null}catch(e){}
+  var gm={},order=[];
+  if(R){if(R.n)out.temDados=true;
+    (R.rows||[]).forEach(function(x){if(x.st!=="dif"||(x.r.s||0)>=4||x.k==="fl:texto")return;var nm=nmF(x.k);if(!gm[nm]){gm[nm]=[];order.push(nm)}if(gm[nm].indexOf(x.w)<0&&gm[nm].length<8)gm[nm].push(x.w)})}
+  order.forEach(function(nm){out.grupos.push({nm:nm,v:gm[nm]})});
+  var ts={};
+  out.ainda.concat([].concat.apply([],out.grupos.map(function(g){return g.v}))).forEach(function(x){if(!ts[x]&&out.todos.length<10){ts[x]=1;out.todos.push(x)}});
+  return out}
+function fichaTxt(p){try{return ficha(p).todos.join(", ")}catch(e){return ""}}
+function fichaHtml(p){
+  var f=ficha(p);if(!f.temDados)return "";
+  var body=f.todos.length
+   ?'<p><b>Trabalhar:</b> '+f.todos.map(X).join(", ")+'</p>'
+    +(f.ainda.length?'<p class="muted small">Ainda errou no reforço: '+f.ainda.map(X).join(", ")+'</p>':'')
+    +(f.grupos.length?'<p class="muted small">Por atividade: '+f.grupos.map(function(g){return X(g.nm)+': '+g.v.map(X).join(", ")}).join(' · ')+'</p>':'')
+   :'<p>Nenhum item pendente: pode seguir para conteúdo novo.</p>';
+  return '<div class="rf-ficha"><h2>📌 Para a próxima sessão</h2>'+body+'<p class="muted small">Feita a partir do registro de erros e do reforço. Não é nota nem diagnóstico: serve para planejar o que retomar.</p></div>'}
+
+/* ---- relatório individual: registro do reforço ---- */
+function decor(){
+  try{
+    var s=q1("#appMain section.rel");if(!s)return;
+    var p=active();if(!p)return;
+    if(!s.querySelector(".rf-ficha")){var fh=fichaHtml(p);if(fh){var w=document.createElement("div");w.innerHTML=fh;var top=s.querySelector(".topline");if(top&&top.parentNode===s)s.insertBefore(w.firstChild,top.nextSibling);else s.insertBefore(w.firstChild,s.firstChild)}}
+    if(s.querySelector(".rf-rel")||!p.reforco||!Array.isArray(p.reforco.h)||!p.reforco.h.length)return;
+    var d=document.createElement("div");d.className="rf-rel";
+    d.innerHTML='<h2>Reforço dos itens com erro</h2><p class="muted small rel-note">Rodada final em que os itens errados voltam duas vezes, misturados com os demais. Os acertos e erros do reforço ficam só neste registro e não entram nos totais da atividade.</p><ul class="rel-list">'
+     +p.reforco.h.slice(-8).reverse().map(function(r){var dt="";try{var x=new Date(r.at);dt=x.toLocaleDateString("pt-BR")+" "+x.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}catch(e){}
+       return '<li>'+X(dt)+' — '+X(r.onde||"")+'<br><span class="muted small">Itens: '+(r.itens&&r.itens.length?r.itens.map(X).join(", "):"—")+' · acertos de primeira: '+(r.ac||0)+' · erros: '+(r.er||0)+'</span></li>'}).join("")+'</ul>';
+    s.appendChild(d)}catch(e){console.warn("Reforço: relatório",e)}}
+var main=document.getElementById("appMain"),sched=false;
+if(main&&window.MutationObserver)new MutationObserver(function(){if(!sched){sched=true;setTimeout(function(){sched=false;decor()},300)}}).observe(main,{childList:true,subtree:true});
+
+window.Reforco={reps:reps,ficha:ficha,fichaTxt:fichaTxt,fichaHtml:fichaHtml,fmiss:fmiss,ms:AUTO_MS,pwPend:pwPend,qPend:qPend,plan:plan,famMore:famMore,famEnd:famEnd,fm:fm,fmW:fmW,pwMore:pwMore,pwEnd:pwEnd,fmQ:fmQ,qMore:qMore,qEnd:qEnd,badge:badge};
 })();
 </script>
 <script type="module">
