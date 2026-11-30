@@ -2347,12 +2347,11 @@ function famComplete(){
  commitStageClock();clearTimeout(autoTimer);document.body.classList.remove("game-mode");if(typeof flStop==="function")flStop();
  stage="complete";const p=active(),G=FAM_GROUPS[fam.g],cat=fam.cat;
  const groups=famGroupsOf(cat),nextG=groups[groups.indexOf(fam.g)+1];
- $("#appMain").innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>Parabéns, ${esc(p.name)}!</h1><p>Você terminou o <b>${esc(G.name)}</b> — ${esc(G.title)}.</p><div class="progress"><span style="width:${Math.round(famProgress(p,cat)/famTotal(cat)*100)}%"></span></div><p class="muted">${famProgress(p,cat)} de ${famTotal(cat)} famílias ${cat==="simples"?"simples":"complexas"} concluídas.</p><div class="row" style="justify-content:center"><button class="primary" id="famAgain">↻ Repetir este grupo</button>${nextG?`<button class="primary" id="famNextG">Ir para o ${esc(FAM_GROUPS[nextG].name)} ▶</button>`:""}<button class="secondary" id="famCfgBtn">Escolher outro grupo</button><button class="secondary" id="menu">Voltar ao menu</button></div></section>`;
  const cfg={cat,g:fam.g,order:fam.order,start:fam.list[0]};
- $("#famAgain").onclick=()=>famStart(cfg);
- if(nextG)$("#famNextG").onclick=()=>famStart({cat,g:nextG,order:fam.order,start:famGroupList(nextG)[0].id});
- $("#famCfgBtn").onclick=()=>renderFamConfig(cat);
- $("#menu").onclick=renderStudentMenu;
+ winScreen({title:catLabel(cat),sub:`${G.name} • concluído`,
+  next:nextG?[`Ir para o ${FAM_GROUPS[nextG].name} ▶`,()=>famStart({cat,g:nextG,order:fam.order,start:famGroupList(nextG)[0].id})]:["Escolher grupo ▶",()=>renderFamConfig(cat)],
+  onBack:()=>renderFamConfig(cat),onRestart:()=>famStart(cfg)});
+ stage="complete";
 }
 function famTotal(cat){return famCatList(cat).length}
 function startCategory(cat){if(!active()){alert("Cadastre ou selecione um jogador primeiro.");return}if(isFamCat(cat)){renderFamConfig(cat);return}category=cat;let ws=wordsFor(cat);if(!ws.length){alert("Não há palavras nesta categoria no banco atual.");return}let next=ws.findIndex(w=>!wordDoneIn(active(),cat,w));if(next<0){renderCompleteCategory();return}currentIndex=next;startWord()}
@@ -2708,7 +2707,8 @@ function renderStage(){
 
 function playSuccess(){/* efeito sonoro removido: só o toque suave de interação */}
 function finishWord(){commitStageClock();celebrateDone();const w=wordsFor(category)[currentIndex];if(!active())return;if(currentRun){currentRun.completed=true;currentRun.modoFinal=runModo();currentRun.finished=new Date().toISOString();currentRun.updated=currentRun.finished;saveProfiles()}active().done[category]=active().done[category]||[];if(!active().done[category].includes(w.w))active().done[category].push(w.w);regConcl(category,w.w);active().last={category,word:w.w,at:new Date().toISOString()};saveProfiles();stage="success";playSuccess();renderStage();autoNext()}
-function renderCompleteCategory(){commitStageClock();clearTimeout(autoTimer);stage="complete";const m=$("#appMain");m.innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>Parabéns, ${esc(active().name)}!</h1><p>Você concluiu todas as palavras desta categoria.</p><div class="progress"><span style="width:100%"></span></div><p class="muted">${progress(active(),category)} de ${wordsFor(category).length} palavras concluídas.</p><div class="row" style="justify-content:center"><button class="primary" id="otherCat">Ir para ${catLabel(category.startsWith("simples")?category.replace("simples","complexas"):category.replace("complexas","simples"))}</button><button class="secondary" id="menu">Voltar ao menu</button></div></section>`;$("#otherCat").onclick=()=>startCategory(category.startsWith("simples")?category.replace("simples","complexas"):category.replace("complexas","simples"));$("#menu").onclick=renderHome}
+function renderCompleteCategory(){commitStageClock();clearTimeout(autoTimer);const oc=category.startsWith("simples")?category.replace("simples","complexas"):category.replace("complexas","simples");
+ winScreen({title:catLabel(category),sub:"Categoria concluída",next:["Ir para "+catLabel(oc)+" ▶",()=>startCategory(oc)],onBack:renderHome});stage="complete"}
 ["renderHome","renderClassDashboard","renderStudentMenu","renderGate","renderCompleteCategory","renderProfile","renderForgot"].forEach(n=>{const orig=window[n];window[n]=function(){document.body.classList.remove("game-mode");if(typeof flStop==="function")flStop();return orig.apply(this,arguments)}});
 
 /* ===== Jogos do Alfabeto: Caça-Letras e Qual letra começa? ===== */
@@ -2873,7 +2873,7 @@ function sgRound(){
   if(!abAlive(tok)||solved||b.disabled)return;
   const o=opts[+b.dataset.i];
   if(o.ok){solved=true;cntHit(S);abLog(l,true);b.classList.add("right");document.querySelectorAll(".ab-opt").forEach(x=>{if(x!==b){if(!x.classList.contains("wrong"))x.classList.add("dim");x.disabled=true}});
-   const big=$("#abBig");if(big)big.textContent=fig[1];
+   const big=$("#abBig");if(big)big.innerHTML=fig[1];
    $("#abCap").innerHTML=`<b>${esc(fig[0].charAt(0))}</b>${esc(fig[0].slice(1))}`;
    abMsg(["Muito bem! 🎉","Isso mesmo! ⭐","Acertou! 🌟"][abRnd(3)]+" "+l+" de "+fig[0].charAt(0)+fig[0].slice(1).toLowerCase());abChime();
    abSpeak(name+" de "+abWordSay(fig[0]));
@@ -2984,7 +2984,7 @@ function abCacaRound(){
   const x=tiles[+b.dataset.i];
   if(x.ok){b.classList.add("found");b.disabled=true;S.found++;cntHit(S);abLog(t,true);abTick(true);
    if(S.found===S.nT){abMsg(["Muito bem! 🎉","Isso mesmo! ⭐","Você achou todas! 🌟"][abRnd(3)]);abChime();
-    {const bg=$("#abBig"),cp=$("#abCap");if(bg)bg.textContent=fig[1];if(cp)cp.innerHTML=`<b>${esc(fig[0].charAt(0))}</b>${esc(fig[0].slice(1))}`}
+    {const bg=$("#abBig"),cp=$("#abCap");if(bg)bg.innerHTML=fig[1];if(cp)cp.innerHTML=`<b>${esc(fig[0].charAt(0))}</b>${esc(fig[0].slice(1))}`}
     abEnableNext(isLast?"Concluir ▶":"Próxima ▶",()=>{if(!abAlive(tok))return;S.i++;S.i>=S.queue.length?abFinish():abRound()})}
    else abMsg("Isso! "+S.found+" de "+S.nT+" • "+(som?"Continue procurando o som que você ouviu":"Ache todas: "+target))}
   else{cntErr(S);S.roundErr++;abLog(t,false);abTick(false);b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");abMsg(som?"Quase! O(A) MEDIADOR(A) DEVE REPETIR O SOM. Procure a letra. 👂":"Quase! Procure a letra "+target+" 🔎");if(som&&S.roundErr%2===0)abSpeak(say)}
@@ -3038,6 +3038,15 @@ function abFinish(){
   next:{label:L<3?"Próximo nível ▶":"Escolher nível ▶",disabled:false,fn:()=>L<3?abStart(g,L+1):abLevels(g)},
   onBack:()=>abLevels(g),onRestart:()=>abStart(g,L)});
  celebrateDone();abChime();autoClick("#abNext");
+}
+/* Tela padrão de encerramento (mesma das demais etapas): usada por todos os blocos */
+function winScreen(c){
+ const p=active();
+ abShell({title:c.title,sub:c.sub,
+  single:`<div class="ab-board ab-win"><div class="ab-big-party" aria-hidden="true">🎉</div><div class="ab-win-msg">Parabéns, ${esc(p?p.name:"")}!</div><div class="ab-win-sub">Etapa concluída! Você conseguiu!</div></div>`,
+  msg:"Você terminou! 🎉"+(c.onRestart?" Toque em ↻ para jogar de novo.":""),
+  next:{label:c.next[0],disabled:false,fn:c.next[1]},onBack:c.onBack,onRestart:c.onRestart});
+ celebrateDone();autoClick("#abNext");
 }
 function abMenuMarkup(p){
  const a=abAlpha(p);
@@ -3310,7 +3319,7 @@ function fnCxR(){
  const sweep=()=>{let last=-1;const hit=(x,y)=>{const el=document.elementFromPoint(x,y),sl=el&&el.closest&&el.closest(".fn-slot");if(!sl)return;const i=+sl.dataset.i;if(i===last)return;last=i;sl.classList.add("reading");setTimeout(()=>sl.classList.remove("reading"),650)};
   box.onpointerdown=e=>{last=-1;hit(e.clientX,e.clientY)};box.onpointermove=e=>{if(e.buttons||e.pointerType==="touch")hit(e.clientX,e.clientY)}};
  const finish=()=>{done=true;pop=-1;paint();$("#fnCx").classList.add("fn-cx-done");$("#fnCxW").style.visibility="visible";
-  $("#fnExp").textContent=k===3?fnExp(q.w):"👆 Passe o dedo pelas caixas e leia a palavra.";
+  $("#fnExp").textContent="👆 Passe o dedo pelas caixas e leia a palavra.";
   fnCxRec(q,k,"palavras");fnOk(tok,`${fnPraise()} Agora leia ${q.w.charAt(0)}${q.w.slice(1).toLowerCase()}, passando o dedo pelas caixas.`,q.w);sweep()};
  const place=(t,auto)=>{const i=cur();slots[i]=t;pop=i;fnCxRec(q,k,auto?"demo":"acertos");bt.forEach(x=>x.classList.remove("hint"));paint();if(cur()<0)finish();else abMsg(`${fnPraise()} Agora o ${ord(cur())} som.`)};
  const attempt=b=>{if(!abAlive(tok)||done||b.disabled)return false;const t=T(+b.dataset.id),c=cur();if(!t||c<0)return false;
@@ -3391,12 +3400,7 @@ const fnHL=(a,b)=>`${esc(a)}<b style="color:#e11d48;text-decoration:underline">$
 function fnPicOpts(words,cap){return `<div class="ab-board"><div class="ab-opts fn-opts" style="--n:${words.length}">${words.map(w=>`<div class="fn-col"><button class="ab-opt" type="button" data-w="${esc(w)}" aria-label="Opção"><span class="fn-em">${fnFig(w)}</span>${cap?`<span class="fn-cap ab-cap"${cap==="h"?' style="visibility:hidden"':""}>${esc(w)}</span>`:""}</button></div>`).join("")}</div></div>`}
 function fnCapsRev(w,len,hl){document.querySelectorAll(".fn-opts .ab-opt").forEach(b=>{const c=b.querySelector(".fn-cap");if(!c)return;c.style.visibility="visible";if(b.dataset.w===w)c.innerHTML=hl?hl(w):fnHL("",w.slice(0,len))+esc(w.slice(len))})}
 function fnRimaHL(w){const x=FNW[w];if(!x||!x.s)return esc(w);const full=x.s.split("-").slice(Math.max(0,x.t-1)).join("").toUpperCase(),m=full.match(/^(?:QU|GU|[^AEIOUÁÀÂÃÉÊÍÓÔÕÚ])+/),r=full.slice(m?m[0].length:0);return fnHL(w.slice(0,w.length-r.length),r)}
-function fnExp(w){const sy=(FNW[w]&&FNW[w].s)||"",o=[];(w.match(/CH|LH|NH|QU(?=[EIÉÊÍ])|RR|SS/g)||[]).forEach(d=>{if(!o.some(x=>x.startsWith(d)))o.push(`${d}: duas letras, um só som — ${FN_DG[d]}${d==="QU"?" (o U não soa)":""}`)});
- if(/QU[AOÃ]/.test(w))o.push("em QUA e QUO o U soa: Q = /k/ e U = /w/ (dois sons)");if(/[ÃÕ]/.test(w))o.push("o til (~) deixa o som nasal, sai pelo nariz");if(/[ÁÉÍÓÚÂÊÔ]/.test(w))o.push("o acento marca a sílaba mais forte");if(/Ç/.test(w))o.push("Ç faz o som de S");
- if(/[AEIOUÁÉÍÓÚÂÊÔÃÕ]S[AEIOU]/.test(w))o.push("S entre vogais soa como Z");if(/C(?!H)[AOUÃ]/.test(w))o.push("C antes de A, O, U soa como K");
- const dt=[...new Set(sy.split("-").map(x=>(x.match(/[aeo]i|[aeou]u|ui|[ãõ][eo]|ão/i)||[""])[0].toUpperCase()).filter(Boolean))];
- if(dt.length)o.push(`${dt.join(", ")}: ditongo — duas vogais (uma vogal e uma semivogal) na mesma sílaba: 2 sons, 1 sílaba`);
- return `${w}${sy?" ("+sy+")":""}: cada sílaba tem uma vogal${dt.length?" (no ditongo, ela vem acompanhada de uma semivogal)":""}; ${o.length?o.join("; "):"cada letra representa um som"}.`}
+function fnExp(w){return ""}
 /* ---- 1. Rimas: só escuta; depois revela a palavra e destaca a rima ---- */
 function fnRimaR(){
  const S=FN,q=S.qs[S.i],tok=abTok+1,opts=shuffle(q.o.slice()),say=abWordSay(q.t);
@@ -3404,7 +3408,7 @@ function fnRimaR(){
   right:fnPicOpts(opts,"h"),msg:"🎵 O(a) mediador(a) fala: qual palavra termina com o mesmo som?",next:{label:fnNextLbl(),disabled:true},onBack:fnBlocks,onRestart:fnRound}));
  fnBindLeft(say,tok,[`Qual palavra termina com o mesmo som de ${say}?`,...opts.map(w=>({t:abWordSay(w),sel:`.fn-opts .ab-opt[data-w="${w}"]`}))]);
  fnBindPics(q.a,()=>{const c=$("#abLeft .ab-cap");if(c){c.style.visibility="visible";c.innerHTML=fnRimaHL(q.t)}fnCapsRev(q.a,0,fnRimaHL);
-  fnOk(tok,`${fnPraise()} ${q.t} e ${q.a} rimam: terminam em ${rimaTxt(q.a)}`+(rimaTxt(q.a)!==rimaTxt(q.t)?" (mesmo som, escritas diferentes)":""),abWordSay(q.t)+" e "+abWordSay(q.a)+" rimam")},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR AS PALAVRAS. 👂"),tok)}
+  fnOk(tok,`${fnPraise()} ${q.t} e ${q.a}`,abWordSay(q.t)+" e "+abWordSay(q.a)+" rimam")},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR AS PALAVRAS. 👂"),tok)}
 /* ---- 2. Conte as sílabas: contagem e sílaba inicial/medial/final ---- */
 /* Anti-dica de ordem: as peças que pertencem à palavra nunca aparecem na mesma ordem em que ocorrem nela */
 function fnUnhint(a,ref){const r=ref.filter(x=>a.includes(x));if(r.length<2)return a;let t=0;while(a.filter(x=>r.includes(x)).join("|")===r.join("|")&&t++<60)shuffle(a);return a}
@@ -3419,7 +3423,7 @@ function fnSilR(){
  bs.forEach(b=>b.onclick=()=>{if(!abAlive(tok)||solved||b.disabled)return;
   if(good(b)){solved=true;b.classList.add("right");bs.forEach(x=>{if(x!==b){if(!x.classList.contains("wrong"))x.classList.add("dim");x.disabled=true}});
    const c=$("#abCap");c.style.visibility="visible";c.innerHTML=q.s.map((s,i)=>`<span style="color:${PALETTE[i%4]}${P&&i===ix?";text-decoration:underline":""}">${esc(s)}</span>`).join('<span class="fn-hy">-</span>');
-   fnOk(tok,P?`${fnPraise()} A sílaba ${{i:"inicial",m:"medial",f:"final"}[P]} de ${q.w.toLowerCase()} é ${ans.toUpperCase()}: ${q.s.join("-")}`:`${fnPraise()} ${q.w.toLowerCase()} tem ${n} ${n===1?"sílaba":"sílabas"}: ${q.s.join("-")}`,q.s.join(", "))}
+   fnOk(tok,P?`${fnPraise()} ${ans.toUpperCase()}`:`${fnPraise()} ${q.s.join("-")}`,q.s.join(", "))}
   else{b.disabled=true;b.classList.add("wrong");fnBad(P?"Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA, devagar. 👂":"Tente de novo! Bata palmas a cada pedacinho. 👏")}});
  if(CFG.skip)setTimeout(()=>{if(abAlive(tok)&&!solved){const r=bs.find(good);if(r)asAuto(()=>r.click())}},900)}
 /* ---- 3. Som inicial: sílaba inicial, fonema inicial (sem letra), fonema-grafema ---- */
@@ -3433,7 +3437,7 @@ function fnIniR(){if(FN.k>=10)return fnPosR();
  abShell(Object.assign(fnHead(words),{say:seq[0],left:fnLeft(`<div class="ab-figwrap"><div class="ab-letter">${big}</div></div>`),right:fnPicOpts(words,"h"),msg:msgQ,next:{label:fnNextLbl(),disabled:true},onBack:fnBackFn(),onRestart:fnRound}));
  fnBindLeft(seq[0],tok,seq);
  fnBindPics(q.w,()=>{fnCapsRev(q.w,L===1?q.syl.length:q.w.match(/^(CH|QU(?=[EIÉÊÍ])|GU(?=[EIÉÊÍ])|[^])/)[0].length);
-  fnOk(tok,`${fnPraise()} ${q.w.charAt(0)+q.w.slice(1).toLowerCase()} começa ${L===1?"com a sílaba "+q.syl:"com o som "+fnSn(e,q.w)}.`,abWordSay(q.w))},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR O NOME DAS FIGURAS. 👂"),tok)}
+  fnOk(tok,`${fnPraise()} ${q.w.charAt(0)+q.w.slice(1).toLowerCase()}`,abWordSay(q.w))},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR O NOME DAS FIGURAS. 👂"),tok)}
 /* ---- 4. Escrita e ditado (v2.33): 1 cópia e reconhecimento de sílabas · 2 completar · 3 ditado de sílabas · 4 ditado de palavras · 5 frases curtas ----
    Um único motor (fnDitR → escEngine) atende todas as etapas; q.st define a etapa: reco | copia | completar | silaba | palavra | frase.
    Chaves de progresso (fnKeys): 1xx = etapa 1, 2xx = etapa 2, 3xx = etapa 3, 1-14 = etapa 4 (chaves antigas preservadas), 5xx = etapa 5.
@@ -3483,20 +3487,20 @@ function escCfg(q){const st=q.st||"palavra",S=FN,w=q.w,k=S.k,rep=st==="silaba"||
  const c={st,q,t:w,U:[...w],fx:[],lt:true,model:"",fig:"",oral:false,line:"",say:abWordSay(w),rep,badMsg:"Quase! Corrija as letras vermelhas. ✏️",ok:null,msg:""};
  if(st==="palavra"){const lv=k%10;c.oral=!!q.oral;c.fig=figureMarkup({w,e:q.e,img:FN_IMG[w]||(q.e?null:IMAGENS_NOVAS[w])});c.dc=fnDecoys(w,lv===1?2:3);
   c.msg=c.oral?"🎧 O(a) mediador(a) fala a palavra; monte com as letras.":"✏️ O(a) mediador(a) fala a palavra. Escreva letra por letra.";
-  c.ok=(A,md,tok)=>{if(c.oral){$("#fnFig").style.fontSize="";$("#fnFig").innerHTML=c.fig}$("#fnExp").textContent=fnExp(w);fnOk(tok,`${fnPraise()} Você escreveu ${w.charAt(0)}${w.slice(1).toLowerCase()}!`,c.say)}}
+  c.ok=(A,md,tok)=>{if(c.oral){$("#fnFig").style.fontSize="";$("#fnFig").innerHTML=c.fig}$("#fnExp").textContent=fnExp(w);fnOk(tok,`${fnPraise()} ${w.charAt(0)}${w.slice(1).toLowerCase()}`,c.say)}}
  else if(st==="copia"){const sm=escSemCopia();c.dc=fnDecoys(w,w.length>2||k===103?3:2);c.say=w.toLowerCase();
-  if(!sm){c.model=w;c.msg="✂️ Olhe o modelo e copie a sílaba com as letras.";c.ok=(A,md,tok)=>fnOk(tok,`${fnPraise()} Você copiou ${w}!`,c.say)}
+  if(!sm){c.model=w;c.msg="✂️ Olhe o modelo e copie a sílaba com as letras.";c.ok=(A,md,tok)=>fnOk(tok,`${fnPraise()} ${w}`,c.say)}
   else{/* sem modelo: o mediador fala o som; o modelo só aparece depois do acerto ou, como demonstração, depois da 2ª tentativa errada */
    c.sm=true;c.oral=true;c.msg="🎧 O(a) mediador(a) fala a sílaba; monte com as letras.";c.badMsg="Ouça o som de novo e corrija as letras vermelhas. ✏️";
    const show=()=>{const f=$("#fnFig");if(f){f.className="ab-cap esc-mod";f.removeAttribute("style");f.style.setProperty("--len",Math.max(2,w.length));f.textContent=w}};let at=0;
    c.onBad=A=>{at++;if(at>=2&&!c.dem){c.dem=true;show();c.badMsg="Veja o modelo: esta é a sílaba "+w+". O(A) MEDIADOR(A) DEVE FALAR O SOM E MOSTRAR. Monte igual. ✏️"}};
-   c.ok=(A,md,tok)=>{show();fnOk(tok,`${fnPraise()} Você escreveu a sílaba ${w}!`,c.say)}}}
+   c.ok=(A,md,tok)=>{show();fnOk(tok,`${fnPraise()} ${w}`,c.say)}}}
  else if(st==="silaba"){c.oral=true;c.dc=fnDecoys(w,w.length>2||k===302?3:2);c.say=w.toLowerCase();c.msg="🎧 O(a) mediador(a) fala a sílaba; escreva com as letras.";
-  c.ok=(A,md,tok)=>fnOk(tok,`${fnPraise()} Você escreveu a sílaba ${w}!`,c.say)}
+  c.ok=(A,md,tok)=>fnOk(tok,`${fnPraise()} ${w}`,c.say)}
  else if(st==="completar"){c.U=q.U;c.fx=q.fx;c.lt=q.md==="l";c.dc=q.dc;c.fig=figureMarkup({w,e:q.e,img:FN_IMG[w]||(q.e?null:IMAGENS_NOVAS[w])});c.rep="A PALAVRA.";
   c.badMsg=q.md==="s"?"Quase! Veja a sílaba em vermelho e tente outra. ✏️":"Quase! Veja a letra em vermelho e tente outra. ✏️";
   c.msg=q.md==="s"?"🧩 Falta uma sílaba. Escolha a que completa a palavra.":"🔤 Falta uma letra. Escolha a que completa a palavra.";
-  c.ok=(A,md,tok)=>{$("#fnExp").textContent=fnExp(w);fnOk(tok,`${fnPraise()} ${w.charAt(0)}${w.slice(1).toLowerCase()} está completa!`,c.say)}}
+  c.ok=(A,md,tok)=>{$("#fnExp").textContent=fnExp(w);fnOk(tok,`${fnPraise()} ${w.charAt(0)}${w.slice(1).toLowerCase()}`,c.say)}}
  return c}
 function escEngine(c){
  const S=FN,tok=abTok+1,U=c.U,n=U.length,fx=new Set(c.fx||[]),need=U.filter((_,i)=>!fx.has(i)),syl=!c.lt;
@@ -3539,7 +3543,7 @@ function escRecoR(q){const S=FN,tok=abTok+1,sy=q.w,sm=escSemMod(),pool=escSylPoo
  const showModel=()=>{const f=document.getElementById("fnFig");if(f){f.textContent=sy;f.classList.remove("esc-hid");f.removeAttribute("aria-label")}};
  const bs=[...document.querySelectorAll(".esc-reco .ab-opt")];
  bs.forEach(b=>b.onclick=()=>{if(!abAlive(tok)||solved||b.disabled)return;const o=b.dataset.s;A.seq.push(o);
-  if(o===sy){solved=true;A.ms=Date.now()-A.t0;b.classList.add("right");bs.forEach(x=>{if(x!==b){if(!x.classList.contains("wrong"))x.classList.add("dim");x.disabled=true}});if(sm)showModel();escRec(S.k,A,demo?"dem":escModo(A));fnOk(tok,`${fnPraise()} Esta é a sílaba ${sy}.`,sy.toLowerCase())}
+  if(o===sy){solved=true;A.ms=Date.now()-A.t0;b.classList.add("right");bs.forEach(x=>{if(x!==b){if(!x.classList.contains("wrong"))x.classList.add("dim");x.disabled=true}});if(sm)showModel();escRec(S.k,A,demo?"dem":escModo(A));fnOk(tok,`${fnPraise()} ${sy}`,sy.toLowerCase())}
   else{A.er++;A.ge.push({e:sy,x:o});b.disabled=true;b.classList.add("wrong");
    if(sm&&A.er>=2&&!demo){demo=true;showModel();fnBad("Veja o modelo: esta é a sílaba "+sy+". O(A) MEDIADOR(A) DEVE FALAR O SOM E MOSTRAR. Agora toque na sílaba igual. 🔍")}
    else fnBad(sm?"Ouça o som de novo e tente outra sílaba. 👂":"Olhe bem o modelo e tente outra sílaba. 🔍")}});
@@ -3568,7 +3572,7 @@ function fnJunR(){
   right:fnPicOpts(opts,"h"),msg:"🧩 O(a) mediador(a) fala os sons; junte e descubra a palavra",next:{label:fnNextLbl(),disabled:true},onBack:fnBackFn(),onRestart:fnRound}));
  const pulse=()=>document.querySelectorAll(".fn-dot").forEach((d,i)=>setTimeout(()=>{if(!abAlive(tok))return;d.classList.add("on");setTimeout(()=>d.classList.remove("on"),800)},i*1000)),l=$("#abLeft");
  l.classList.add("ab-tap");l.setAttribute("role","button");l.tabIndex=0;l.setAttribute("aria-label","Acender os pontos de novo");l.onclick=pulse;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pulse()}};setTimeout(()=>{if(abAlive(tok))pulse()},450);
- fnBindPics(q.w,()=>{const c=$("#abCap");c.style.visibility="visible";fnCapsRev(q.w,0);$("#fnExp").textContent=sym+" = "+fnExp(q.w);fnOk(tok,`${fnPraise()} ${sym} = ${q.w}!`,abWordSay(q.w))},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir os sons. 👂"),tok)}
+ fnBindPics(q.w,()=>{const c=$("#abCap");c.style.visibility="visible";fnCapsRev(q.w,0);$("#fnExp").textContent="";fnOk(tok,`${fnPraise()} ${sym} = ${q.w}`,abWordSay(q.w))},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir os sons. 👂"),tok)}
 function fnFinish(){
  const S=FN,p=active();if(!p)return;const d=fnData(p),key=S.et+"|"+S.k;
  const first=!d.n[key];d.n[key]=(d.n[key]||0)+1;d.h[key]=(d.h[key]||0)+S.hit;if(S.na){d.hna=d.hna||{};const q=d.hna[key]=d.hna[key]||{demo:0};q.demo+=S.na.demo.ac;regSess(S)}d.last={et:S.et,k:S.k,at:new Date().toISOString()};saveProfiles();
@@ -3645,8 +3649,8 @@ function fnPosR(){const S=FN,q=S.qs[S.i],tok=abTok+1,words=shuffle(q.o.slice()),
  fnBindLeft();
  const hl=w=>{if(fin)return fnHL(w.slice(0,-1),w.slice(-1));const m=w.match(FN_MRE[q.g]);return m?fnHL(w.slice(0,m.index),m[0])+esc(w.slice(m.index+m[0].length)):esc(w)};
  fnBindPics(q.w,()=>{fnCapsRev(q.w,0,hl);const nm=x=>x.charAt(0)+x.slice(1).toLowerCase(),som=fnPhS(q.g);
-  $("#fnExp").textContent=fin?`${q.model} e ${q.w}: o último som é /${som}/ nas duas.${q.g==="u"?" (Em muitas variedades do português brasileiro, o O final átono costuma soar /u/; aceite a pronúncia do aprendente.)":q.g==="i"?" (Em muitas variedades do português brasileiro, o E final átono costuma soar /i/; aceite a pronúncia do aprendente.)":""}`:`${q.model} e ${q.w}: o som do meio é /${som}/ nas duas.`;
-  fnOk(tok,`${fnPraise()} ${nm(q.model)} e ${nm(q.w)} têm o mesmo som ${fin?"final":"no meio"}: /${som}/.`,abWordSay(q.w))},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR O NOME DAS FIGURAS. 👂"),tok)}
+  $("#fnExp").textContent="";
+  fnOk(tok,`${fnPraise()} ${nm(q.model)} e ${nm(q.w)}`,abWordSay(q.w))},()=>fnBad("Tente de novo! O(A) MEDIADOR(A) DEVE REPETIR O NOME DAS FIGURAS. 👂"),tok)}
 function fnPosOri(q,list){const Y=abHl,fin=q.pos==="f",som=fin?FN_SOM[q.g]:(FN_MTX[q.g]==="u"?"u":FN_MTX[q.g]);
  return fnOriBox(ori3(`Peça ao aprendente que escute o ${fin?"FINAL":"MEIO"} da palavra-modelo e selecione a figura cujo nome tem o mesmo som ${fin?"no final":"no meio"}. Consciência fonêmica: é o SOM, não a letra.`,`FALE: ${Y(q.model)} (som ${fin?"final":"do meio"}: ${Y("/"+som+"/")}) e, depois, ${list||""}.`))}
 /* 2) IGUAIS OU DIFERENTES (discriminação auditiva): só ouvir; as figuras aparecem DEPOIS da resposta */
@@ -3670,8 +3674,8 @@ function fnIgR(){const S=FN,q=S.qs[S.i],tok=abTok+1,k=S.k,ask=k===1?"👂 Os COM
  const opt=(w,ic,t)=>`<div class="fn-col"><button class="ab-opt" type="button" data-w="${w}" aria-label="${t}"><span class="fn-em" style="font-size:2.2em;font-weight:800">${ic}</span><span class="fn-cap ab-cap">${t}</span></button></div>`;
  abShell(Object.assign(fnHead([]),{say:ask,left:fnLeft(`<div class="ab-figwrap"><div class="ab-letter" id="fnIgBig">👂</div><div id="fnIgFigs" style="display:none;align-items:center;justify-content:center;gap:.4em;font-size:min(13cqh,19cqw)"></div><div class="fn-tip" id="fnExp"></div></div>`),right:`<div class="ab-board"><div class="ab-opts fn-opts" style="--n:2">${opt("IGUAIS","=","Iguais")}${opt("DIFERENTES","≠","Diferentes")}</div></div>`,msg:ask,next:{label:fnNextLbl(),disabled:true},onBack:fnBackFn(),onRestart:fnRound}));
  fnBindPics(ok,()=>{$("#fnIgBig").style.display="none";const g=$("#fnIgFigs");g.style.display="flex";g.innerHTML=`<span class="fn-em">${fnFig(q.a)}</span><span style="font-size:.8em;font-weight:800">${q.same?"=":"≠"}</span><span class="fn-em">${fnFig(q.b)}</span>`;
-  $("#fnExp").textContent=`${q.a} e ${q.b}: ${q.same?"iguais":"diferentes"} — ${q.why}.`;
-  fnOk(tok,`${fnPraise()} ${q.same?"Iguais":"Diferentes"}: ${q.why}.`)},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir as duas palavras, devagar. 👂"),tok)}
+  $("#fnExp").textContent="";
+  fnOk(tok,`${fnPraise()} ${q.same?"Iguais":"Diferentes"}`)},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir as duas palavras, devagar. 👂"),tok)}
 function fnIgOri(q){const Y=abHl,k=FN.k,ps=k===1?"Pergunte: os COMEÇOS (primeiros sons) das duas palavras são iguais ou diferentes?":k===2?"Pergunte: os FINAIS (últimos sons) das duas palavras são iguais ou diferentes?":"Pergunte: as duas palavras são iguais ou diferentes? Fale as duas com a mesma entonação, sem exagerar a diferença.";
  return fnOriBox(ori3(`${ps} A criança só ouve: não mostre as figuras antes da resposta. Valem os SONS, não as letras.`,`FALE: ${Y(q.a)} … ${Y(q.b)}. (Resposta: ${Y((q.same?"IGUAIS":"DIFERENTES")+" — "+q.why)}.)`))}
 /* 3) TROQUE OS SONS: substituição, exclusão e adição de fonemas; depois a COMPARAÇÃO das duas palavras */
@@ -3689,8 +3693,8 @@ function fnTrR(){const S=FN,q=S.qs[S.i],tok=abTok+1,words=shuffle(q.o.slice()),i
  abShell(Object.assign(fnHead(words),{say:mq,left:fnLeft(`<div class="ab-figwrap"><div class="ab-fig">${fnFig(q.from)}</div><div class="ab-cap" id="abCap" style="visibility:hidden">${esc(q.from)}</div><div class="fn-tip" id="fnExp"></div></div>`),right:fnPicOpts(words,"h"),msg:mq,next:{label:fnNextLbl(),disabled:true},onBack:fnBackFn(),onRestart:fnRound}));
  const d=fnDf(q.from,q.to);
  fnBindPics(q.to,()=>{const c=$("#abCap");c.style.visibility="visible";c.innerHTML=d[0];fnCapsRev(q.to,0,()=>d[1]);
-  $("#fnExp").innerHTML=`${d[0]} → ${d[1]}: ${esc(q.cmp)}. Mudou um som, mudou a palavra!`;
-  fnOk(tok,`${fnPraise()} ${q.from.charAt(0)+q.from.slice(1).toLowerCase()} → ${q.to.charAt(0)+q.to.slice(1).toLowerCase()}: ${q.cmp}.`,abWordSay(q.to))},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir a instrução. 👂"),tok)}
+  $("#fnExp").innerHTML="";
+  fnOk(tok,`${fnPraise()} ${q.from.charAt(0)+q.from.slice(1).toLowerCase()} → ${q.to.charAt(0)+q.to.slice(1).toLowerCase()}`,abWordSay(q.to))},()=>fnBad("Tente de novo! Peça ao(à) mediador(a) para repetir a instrução. 👂"),tok)}
 function fnTrOri(q,list){const Y=abHl;return fnOriBox(ori3("Mostre a figura, fale a palavra e dê a instrução. Peça ao aprendente que escolha a figura da NOVA palavra. Fale os SONS (não os nomes das letras) e compare as duas palavras depois da resposta.",`FALE: ${Y(q.from)}. Depois: ${Y(q.ins)}. (Resposta: ${Y(q.to)}.)${list?" Opções: "+list+".":""}`))}
 
 /* ===== Revisão fonética individual (v2.23): transcrições AMPLAS do português brasileiro (variedade de referência); variações regionais registradas como NOTA, nunca como regra universal =====
@@ -5458,8 +5462,10 @@ function draw1(hint){const S=ST,x=S.list[S.i],n=x.s.length;
   const okk=S.got.map(g=>g.s).join("")===x.w;
   if(okk){S.ok=true;rec(x.w,{att:1,ok:1});if(S.help===0)rec(x.w,{au:1});celebrateDone();abTick(true);draw1();fb((x.p?"✅ Muito bem! Palavra inventada formada. Leia em voz alta.":"✅ Isso! A palavra é "+x.w+". Leia em voz alta."));setTimeout(()=>say(aW(x.w)),350);if(!S.logged){rec(x.w,{n:1});S.logged=true}const last=S.i+1>=S.list.length;const rfp=last&&window.Reforco&&Reforco.pwPend(S);nextBtn(last&&!rfp?"Concluir ▶":"Próxima palavra ▶",()=>{if(last){if(window.Reforco&&Reforco.pwMore(S)){S.i++;word1()}else{if(S.rfOn){S.rfOn=false;if(window.Reforco)Reforco.pwEnd(S)}lvEnd()}}else{S.i++;word1()}});if(rfp)setTimeout(()=>{const n=$("#nextStage");if(stage==="pw"&&S.ok&&n&&!n.disabled)n.click()},Reforco.ms)}
   else{S.err++;if(!S.rfOn&&window.Reforco)Reforco.fmW(S);rec(x.w,{att:1,err:1});abTick(false);draw1();document.querySelectorAll(".slot2").forEach(e=>e.classList.add("wrong"));fb("❌ Ainda não. O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Tente outra vez.");setTimeout(()=>{if(stage!=="pw"||S.ok)return;S.got=[];draw1();say(aW(x.w))},1000)}})}
-function lvEnd(){const p=active(),l=ST.lv,all=doneN(p,l)>=inLv(l).length;$("#appMain").innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>${all?"Nível concluído!":"Muito bem!"}</h1><p>${l}. ${LVN[l][0]} — ${doneN(p,l)} de ${inLv(l).length} palavras.</p><div class="row" style="justify-content:center"><button class="primary" id="a1">${all&&l<12?"Próximo nível":"Continuar"}</button><button class="secondary" id="a2">Voltar à trilha</button></div></section>`;document.body.classList.remove("game-mode");
- celebrateDone();$("#a1").onclick=()=>all&&l<12?startLv(l+1):startLv(l);$("#a2").onclick=()=>trail(l<=4?"simples_montar":"complexas_montar")}
+function lvEnd(){const p=active(),l=ST.lv,all=doneN(p,l)>=inLv(l).length;
+ winScreen({title:"Sílabas e palavras",sub:`Nível ${l} • ${LVN[l][0]} • ${all?"concluído":doneN(p,l)+" de "+inLv(l).length+" palavras"}`,
+  next:[all&&l<12?"Próximo nível ▶":"Continuar ▶",()=>all&&l<12?startLv(l+1):startLv(l)],
+  onBack:()=>trail(l<=4?"simples_montar":"complexas_montar"),onRestart:()=>startLv(l)})}
 /* ---- quizzes: escuta com alternativas semelhantes, RR/SS e pseudopalavras ---- */
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
 const SW={P:"B",B:"P",T:"D",D:"T",F:"V",V:"F",M:"N",N:"M",C:"G",G:"C"};
@@ -5496,9 +5502,8 @@ function qn(){const Z=Q,q=Z.qs[Z.i];Z.first=true;Z.done=false;Z.off=new Set();co
  {const r=$("#pwRestart");r.classList.remove("hidden");r.title="Refazer a atividade";r.setAttribute("aria-label","Refazer a atividade");r.onclick=()=>{if((Z.i>0||Z.done)&&!confirm("Refazer a atividade desde o início?"))return;startQ(Z.kind)}}
  {const sh=$("#pwShuf");sh.classList.remove("hidden");sh.onclick=()=>{if(Z.done)return;const o=q.opts.slice();let t=0;do{q.opts=shuf(o.slice())}while(t++<20&&o.length>1&&q.opts.join("|")===o.join("|"));draw();fb("🔀 Palavras embaralhadas! Toque na palavra que o(a) mediador(a) falou.")}}
  $("#pwHelp").onclick=()=>{if(Z.done)return;const w=q.opts.filter(o=>o!==q.t&&!Z.off.has(o));if(w.length>1){Z.off.add(w[0]);Z.help++}else Z.help++;draw();say(aW(q.t));fb("💡 Tirei uma opção. O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA.")}}
-function qEnd(){const Z=Q;if(Z.rfOn){Z.rfOn=false;if(window.Reforco)Reforco.qEnd(Z)}recQ(Z.kind,{att:Z.att,ok:Z.ok,err:Z.err,help:Z.help,n:1});document.body.classList.remove("game-mode");
- $("#appMain").innerHTML=`<section class="panel" style="text-align:center"><div style="font-size:4rem">🎉</div><h1>${QT[Z.kind]}</h1><p>Atividade concluída! Você conseguiu!</p><div class="row" style="justify-content:center"><button class="primary" id="a1">Jogar de novo</button><button class="secondary" id="a2">Voltar à trilha</button></div></section>`;
- celebrateDone();$("#a1").onclick=()=>startQ(Z.kind);$("#a2").onclick=()=>trail()}
+function qEnd(){const Z=Q;if(Z.rfOn){Z.rfOn=false;if(window.Reforco)Reforco.qEnd(Z)}recQ(Z.kind,{att:Z.att,ok:Z.ok,err:Z.err,help:Z.help,n:1});
+ winScreen({title:"Sílabas e palavras",sub:`${QT[Z.kind]} • concluído`,next:["Escolher atividade ▶",()=>trail()],onBack:()=>trail(),onRestart:()=>startQ(Z.kind)})}
 /* ---- lição RR e SS ---- */
 function lesson(){say([]);stage="pw-menu";document.body.classList.remove("game-mode");
  /* R forte e R fraco são apresentados em etapas separadas; depois, a comparação com RR e com a posição na palavra. [título, som, palavra, divisão escolar] */
