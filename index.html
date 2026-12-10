@@ -942,6 +942,18 @@ button.stu-stars:focus-visible{outline:3px solid #3b4fd0;outline-offset:2px}
 .cell.fw.wrong{background:#ffe4e8;animation:shake .4s}
 .fw-t{display:flex;gap:.04em;font-weight:900;line-height:1;font-size:min(calc(28cqh / var(--r,2)),calc(78cqw / var(--cols,2) / (var(--len,4) * .62 + .3)))}
 .ab-levels.fc-many{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Dentro do grupo: cartões das famílias (barra de progresso + sílabas) */
+.ab-levels.fg-board{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));grid-template-rows:none;grid-auto-rows:max-content;align-content:start;overflow-y:auto;overflow-x:hidden}
+.fg-all{grid-column:1/-1}
+.fg-sec{grid-column:1/-1;margin:6px 2px 0;font-size:clamp(.78rem,2.2vh,.95rem);font-weight:800;color:#4658bd}
+.fg-fam{text-align:center;align-items:center}
+.fg-fam strong{font-size:clamp(1.05rem,3.4vh,1.6rem)}
+.fg-fam.lido{border-color:#9bd9b8;background:#f1fbf5;box-shadow:0 6px 0 #cdeedb}
+.fg-syl{font-weight:800;font-size:clamp(.72rem,2.1vh,.95rem);color:#5b6280;overflow-wrap:anywhere}
+.fg-st{font-size:clamp(.68rem,1.9vh,.85rem);font-weight:700;color:#5b6280}
+.ab-lvl .fg-st{display:block}
+.fg-fam .progress{width:100%}
 @media(orientation:portrait){.ab-levels.fc-many{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;overflow-y:auto;align-content:start}}
 /* Treino de Leitura Livre: 4 níveis (categoria simples) em tela vertical empilham com rolagem, sem esmagar os cartões */
 @media(orientation:portrait){.ab-levels.fl-lv-board.fc-two{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;overflow-y:auto;align-content:start}}
@@ -1130,7 +1142,7 @@ const WORDS = [
  {w:"PATO",s:["PA","TO"],e:"🦆",cat:"simples",families:[["PA","PE","PI","PO","PU"],["TA","TE","TI","TO","TU"]]},
  {w:"CASA",s:["CA","SA"],e:"🏠",cat:"complexas",mv:1,families:[["CA","CE","CI","CO","CU"],["SA","SE","SI","SO","SU"]]},
  {w:"BOLA",s:["BO","LA"],e:"⚽",cat:"simples",families:[["BA","BE","BI","BO","BU"],["LA","LE","LI","LO","LU"]]},
- {w:"MESA",s:["ME","SA"],e:"TABLE",cat:"complexas",mv:1,families:[["MA","ME","MI","MO","MU"],["SA","SE","SI","SO","SU"]]},
+ {w:"MESA",s:["ME","SA"],e:"",cat:"complexas",mv:1,families:[["MA","ME","MI","MO","MU"],["SA","SE","SI","SO","SU"]]},
  {w:"RAQUETE",s:["RA","QUE","TE"],e:"🏸",cat:"complexas",families:[["RA","RE","RI","RO","RU"],["QUE","QUEI","QUI","QUA","QUO"],["TA","TE","TI","TO","TU"]]},
  {w:"VACA",s:["VA","CA"],e:"🐄",cat:"simples",families:[["VA","VE","VI","VO","VU"],["CA","CE","CI","CO","CU"]]},
  {w:"FOCA",s:["FO","CA"],e:"🦭",cat:"simples",families:[["FA","FE","FI","FO","FU"],["CA","CE","CI","CO","CU"]]},
@@ -1402,7 +1414,79 @@ const WORDS = [
  {w:"FLOCO",s:["FLO","CO"],e:"❄️",cat:"complexas",families:[["FLA","FLE","FLI","FLO","FLU"],["CA","CE","CI","CO","CU"]]},
  {w:"TRATOR",s:["TRA","TOR"],e:"🚜",cat:"complexas",families:[["TRA","TRE","TRI","TRO","TRU"],["TAR","TER","TIR","TOR","TUR"]]},
  {w:"TROFÉU",s:["TRO","FÉU"],e:"🏆",cat:"complexas",families:[["TRA","TRE","TRI","TRO","TRU"],["FA","FE","FI","FO","FU"]]},
- {w:"FRANGO",s:["FRAN","GO"],e:"🍗",cat:"complexas",families:[["FRAN","FREN","FRIN","FRON","FRUN"],["GA","GE","GI","GO","GU"]]}
+ {w:"FRANGO",s:["FRAN","GO"],e:"🍗",cat:"complexas",families:[["FRAN","FREN","FRIN","FRON","FRUN"],["GA","GE","GI","GO","GU"]]},
+ {w:"ZERO",s:["ZE","RO"],e:"0️⃣",cat:"complexas",families:[["ZA","ZE","ZI","ZO","ZU"],["RA","RE","RI","RO","RU"]]},
+ {w:"AZEDO",s:["A","ZE","DO"],e:"🍋",cat:"complexas",families:[["A","E","I","O","U"],["ZA","ZE","ZI","ZO","ZU"],["DA","DE","DI","DO","DU"]]},
+ {w:"ÁGUA",s:["Á","GUA"],e:"💧",cat:"complexas",families:[["GUA","GUE","GUI","GUO","GUU"]]},
+ {w:"SAGUI",s:["SA","GUI"],e:"🐵",cat:"complexas",families:[["SA","SE","SI","SO","SU"],["GUA","GUE","GUI","GUO","GUU"]]},
+ {w:"TAÇA",s:["TA","ÇA"],e:"🍷",cat:"complexas",families:[["TA","TE","TI","TO","TU"],["ÇA","ÇE","ÇI","ÇO","ÇU"]]},
+ {w:"LAÇO",s:["LA","ÇO"],e:"🎀",cat:"complexas",families:[["LA","LE","LI","LO","LU"],["ÇA","ÇE","ÇI","ÇO","ÇU"]]},
+ {w:"PEÇA",s:["PE","ÇA"],e:"🧩",cat:"complexas",families:[["PA","PE","PI","PO","PU"],["ÇA","ÇE","ÇI","ÇO","ÇU"]]},
+ {w:"TABLETE",s:["TA","BLE","TE"],e:"📱",cat:"complexas",families:[["TA","TE","TI","TO","TU"],["BLA","BLE","BLI","BLO","BLU"],["TA","TE","TI","TO","TU"]]},
+ {w:"CLIMA",s:["CLI","MA"],e:"🌦️",cat:"complexas",families:[["CLA","CLE","CLI","CLO","CLU"],["MA","ME","MI","MO","MU"]]},
+ {w:"CLUBE",s:["CLU","BE"],e:"🏟️",cat:"complexas",families:[["CLA","CLE","CLI","CLO","CLU"],["BA","BE","BI","BO","BU"]]},
+ {w:"FLANELA",s:["FLA","NE","LA"],e:"🧣",cat:"complexas",families:[["FLA","FLE","FLI","FLO","FLU"],["NA","NE","NI","NO","NU"],["LA","LE","LI","LO","LU"]]},
+ {w:"GLOBO",s:["GLO","BO"],e:"🌐",cat:"complexas",families:[["GLA","GLE","GLI","GLO","GLU"],["BA","BE","BI","BO","BU"]]},
+ {w:"GLICOSE",s:["GLI","CO","SE"],e:"🍬",cat:"complexas",families:[["GLA","GLE","GLI","GLO","GLU"],["CA","CE","CI","CO","CU"],["SA","SE","SI","SO","SU"]]},
+ {w:"GLACÊ",s:["GLA","CÊ"],e:"🍩",cat:"complexas",families:[["GLA","GLE","GLI","GLO","GLU"]]},
+ {w:"PLANETA",s:["PLA","NE","TA"],e:"🪐",cat:"complexas",families:[["PLA","PLE","PLI","PLO","PLU"],["NA","NE","NI","NO","NU"],["TA","TE","TI","TO","TU"]]},
+ {w:"PLATEIA",s:["PLA","TEI","A"],e:"🎭",cat:"complexas",families:[["PLA","PLE","PLI","PLO","PLU"],["TEA","TEE","TEI","TEO","TEU"],["A","E","I","O","U"]]},
+ {w:"CREME",s:["CRE","ME"],e:"🧴",cat:"complexas",families:[["CRA","CRE","CRI","CRO","CRU"],["MA","ME","MI","MO","MU"]]},
+ {w:"CRAVO",s:["CRA","VO"],e:"🌺",cat:"complexas",families:[["CRA","CRE","CRI","CRO","CRU"],["VA","VE","VI","VO","VU"]]},
+ {w:"CRIME",s:["CRI","ME"],e:"🕵️",cat:"complexas",families:[["CRA","CRE","CRI","CRO","CRU"],["MA","ME","MI","MO","MU"]]},
+ {w:"FRIO",s:["FRI","O"],e:"🥶",cat:"complexas",families:[["FRA","FRE","FRI","FRO","FRU"],["A","E","I","O","U"]]},
+ {w:"FRITO",s:["FRI","TO"],e:"🍟",cat:"complexas",families:[["FRA","FRE","FRI","FRO","FRU"],["TA","TE","TI","TO","TU"]]},
+ {w:"PROVA",s:["PRO","VA"],e:"📝",cat:"complexas",families:[["PRA","PRE","PRI","PRO","PRU"],["VA","VE","VI","VO","VU"]]},
+ {w:"PALAVRA",s:["PA","LA","VRA"],e:"💬",cat:"complexas",families:[["PA","PE","PI","PO","PU"],["LA","LE","LI","LO","LU"],["VRA","VRE","VRI","VRO","VRU"]]},
+ {w:"LIVRE",s:["LI","VRE"],e:"🔓",cat:"complexas",families:[["LA","LE","LI","LO","LU"],["VRA","VRE","VRI","VRO","VRU"]]},
+ {w:"LIVRARIA",s:["LI","VRA","RI","A"],e:"📚",cat:"complexas",families:[["LA","LE","LI","LO","LU"],["VRA","VRE","VRI","VRO","VRU"],["RA","RE","RI","RO","RU"],["A","E","I","O","U"]]},
+ {w:"ARTE",s:["AR","TE"],e:"🎨",cat:"complexas",families:[["AR","ER","IR","OR","UR"],["TA","TE","TI","TO","TU"]]},
+ {w:"ALVO",s:["AL","VO"],e:"🎯",cat:"complexas",families:[["AL","EL","IL","OL","UL"],["VA","VE","VI","VO","VU"]]},
+ {w:"ELFO",s:["EL","FO"],e:"🧝",cat:"complexas",families:[["AL","EL","IL","OL","UL"],["FA","FE","FI","FO","FU"]]},
+ {w:"ATLAS",s:["AT","LAS"],e:"🗺️",cat:"complexas",families:[["AT","ET","IT","OT","UT"],["LAS","LES","LIS","LOS","LUS"]]},
+ {w:"ATLETISMO",s:["AT","LE","TIS","MO"],e:"🏃",cat:"complexas",families:[["AT","ET","IT","OT","UT"],["LA","LE","LI","LO","LU"],["TAS","TES","TIS","TOS","TUS"],["MA","ME","MI","MO","MU"]]},
+ {w:"ETNIA",s:["ET","NI","A"],e:"🌍",cat:"complexas",families:[["AT","ET","IT","OT","UT"],["NA","NE","NI","NO","NU"],["A","E","I","O","U"]]},
+ {w:"BARBA",s:["BAR","BA"],e:"🧔",cat:"complexas",families:[["BAR","BER","BIR","BOR","BUR"],["BA","BE","BI","BO","BU"]]},
+ {w:"BERÇO",s:["BER","ÇO"],e:"🛏️",cat:"complexas",families:[["BAR","BER","BIR","BOR","BUR"],["ÇA","ÇE","ÇI","ÇO","ÇU"]]},
+ {w:"BARBEIRO",s:["BAR","BEI","RO"],e:"💈",cat:"complexas",families:[["BAR","BER","BIR","BOR","BUR"],["BEA","BEE","BEI","BEO","BEU"],["RA","RE","RI","RO","RU"]]},
+ {w:"CIRCO",s:["CIR","CO"],e:"🎪",cat:"complexas",families:[["CAR","CER","CIR","COR","CUR"],["CA","CE","CI","CO","CU"]]},
+ {w:"GARGALO",s:["GAR","GA","LO"],e:"🍾",cat:"complexas",families:[["GAR","GER","GIR","GOR","GUR"],["GA","GE","GI","GO","GU"],["LA","LE","LI","LO","LU"]]},
+ {w:"GORDO",s:["GOR","DO"],e:"🐖",cat:"complexas",families:[["GAR","GER","GIR","GOR","GUR"],["DA","DE","DI","DO","DU"]]},
+ {w:"MERCADO",s:["MER","CA","DO"],e:"🛒",cat:"complexas",families:[["MAR","MER","MIR","MOR","MUR"],["CA","CE","CI","CO","CU"],["DA","DE","DI","DO","DU"]]},
+ {w:"PERNA",s:["PER","NA"],e:"🦵",cat:"complexas",families:[["PAR","PER","PIR","POR","PUR"],["NA","NE","NI","NO","NU"]]},
+ {w:"PARQUE",s:["PAR","QUE"],e:"🎡",cat:"complexas",families:[["PAR","PER","PIR","POR","PUR"],["QUA","QUE","QUI","QUO","QUU"]]},
+ {w:"SARDINHA",s:["SAR","DI","NHA"],e:"🐠",cat:"complexas",families:[["SAR","SER","SIR","SOR","SUR"],["DA","DE","DI","DO","DU"],["NHA","NHE","NHI","NHO","NHU"]]},
+ {w:"SORTE",s:["SOR","TE"],e:"🍀",cat:"complexas",families:[["SAR","SER","SIR","SOR","SUR"],["TA","TE","TI","TO","TU"]]},
+ {w:"SURDO",s:["SUR","DO"],e:"🧏",cat:"complexas",families:[["SAR","SER","SIR","SOR","SUR"],["DA","DE","DI","DO","DU"]]},
+ {w:"TARDE",s:["TAR","DE"],e:"🌇",cat:"complexas",families:[["TAR","TER","TIR","TOR","TUR"],["DA","DE","DI","DO","DU"]]},
+ {w:"TURMA",s:["TUR","MA"],e:"👥",cat:"complexas",families:[["TAR","TER","TIR","TOR","TUR"],["MA","ME","MI","MO","MU"]]},
+ {w:"CHARCO",s:["CHAR","CO"],e:"💦",cat:"complexas",families:[["CHAR","CHER","CHIR","CHOR","CHUR"],["CA","CE","CI","CO","CU"]]},
+ {w:"CHARME",s:["CHAR","ME"],e:"✨",cat:"complexas",families:[["CHAR","CHER","CHIR","CHOR","CHUR"],["MA","ME","MI","MO","MU"]]},
+ {w:"CHARGE",s:["CHAR","GE"],e:"🖍️",cat:"complexas",families:[["CHAR","CHER","CHIR","CHOR","CHUR"],["GA","GE","GI","GO","GU"]]},
+ {w:"BALDE",s:["BAL","DE"],e:"🪣",cat:"complexas",families:[["BAL","BEL","BIL","BOL","BUL"],["DA","DE","DI","DO","DU"]]},
+ {w:"BALSA",s:["BAL","SA"],e:"🛶",cat:"complexas",families:[["BAL","BEL","BIL","BOL","BUL"],["SA","SE","SI","SO","SU"]]},
+ {w:"BOLSO",s:["BOL","SO"],e:"👖",cat:"complexas",families:[["BAL","BEL","BIL","BOL","BUL"],["SA","SE","SI","SO","SU"]]},
+ {w:"TÚNEL",s:["TÚ","NEL"],e:"🚇",cat:"complexas",families:[["NAL","NEL","NIL","NOL","NUL"]]},
+ {w:"MOSCA",s:["MOS","CA"],e:"🪰",cat:"complexas",families:[["MAS","MES","MIS","MOS","MUS"],["CA","CE","CI","CO","CU"]]},
+ {w:"MASCOTE",s:["MAS","CO","TE"],e:"🧸",cat:"complexas",families:[["MAS","MES","MIS","MOS","MUS"],["CA","CE","CI","CO","CU"],["TA","TE","TI","TO","TU"]]},
+ {w:"MESTRE",s:["MES","TRE"],e:"🧑‍🏫",cat:"complexas",families:[["MAS","MES","MIS","MOS","MUS"],["TRA","TRE","TRI","TRO","TRU"]]},
+ {w:"PISCINA",s:["PIS","CI","NA"],e:"🏊",cat:"complexas",families:[["PAS","PES","PIS","POS","PUS"],["CA","CE","CI","CO","CU"],["NA","NE","NI","NO","NU"]]},
+ {w:"CHAFARIZ",s:["CHA","FA","RIZ"],e:"⛲",cat:"complexas",families:[["CHA","CHE","CHI","CHO","CHU"],["FA","FE","FI","FO","FU"],["RAZ","REZ","RIZ","ROZ","RUZ"]]},
+ {w:"ONZE",s:["ON","ZE"],e:"🔢",cat:"complexas",families:[["AN","EN","IN","ON","UN"],["ZA","ZE","ZI","ZO","ZU"]]},
+ {w:"ANTENA",s:["AN","TE","NA"],e:"📡",cat:"complexas",families:[["AN","EN","IN","ON","UN"],["TA","TE","TI","TO","TU"],["NA","NE","NI","NO","NU"]]},
+ {w:"DENGUE",s:["DEN","GUE"],e:"🤒",cat:"complexas",families:[["DAN","DEN","DIN","DON","DUN"],["GUA","GUE","GUI","GUO","GUU"]]},
+ {w:"PENTE",s:["PEN","TE"],e:"🪮",cat:"complexas",families:[["PAN","PEN","PIN","PON","PUN"],["TA","TE","TI","TO","TU"]]},
+ {w:"PINTO",s:["PIN","TO"],e:"🐥",cat:"complexas",families:[["PAN","PEN","PIN","PON","PUN"],["TA","TE","TI","TO","TU"]]},
+ {w:"TEMPO",s:["TEM","PO"],e:"⏰",cat:"complexas",families:[["TAM","TEM","TIM","TOM","TUM"],["PA","PE","PI","PO","PU"]]},
+ {w:"ATUM",s:["A","TUM"],e:"🐟",cat:"complexas",families:[["A","E","I","O","U"],["TAM","TEM","TIM","TOM","TUM"]]},
+ {w:"PLANTAR",s:["PLAN","TAR"],e:"🌱",cat:"complexas",families:[["PLAN","PLEN","PLIN","PLON","PLUN"],["TAR","TER","TIR","TOR","TUR"]]},
+ {w:"PLANTIO",s:["PLAN","TI","O"],e:"🌾",cat:"complexas",families:[["PLAN","PLEN","PLIN","PLON","PLUN"],["TA","TE","TI","TO","TU"],["A","E","I","O","U"]]},
+ {w:"PRONTO",s:["PRON","TO"],e:"✅",cat:"complexas",families:[["PRAN","PREN","PRIN","PRON","PRUN"],["TA","TE","TI","TO","TU"]]},
+ {w:"PRENDA",s:["PREN","DA"],e:"🧥",cat:"complexas",families:[["PRAN","PREN","PRIN","PRON","PRUN"],["DA","DE","DI","DO","DU"]]},
+ {w:"APRENDER",s:["A","PREN","DER"],e:"🎓",cat:"complexas",families:[["A","E","I","O","U"],["PRAN","PREN","PRIN","PRON","PRUN"],["DAR","DER","DIR","DOR","DUR"]]},
+ {w:"FRENTE",s:["FREN","TE"],e:"➡️",cat:"complexas",families:[["FRAN","FREN","FRIN","FRON","FRUN"],["TA","TE","TI","TO","TU"]]},
+ {w:"FRANJA",s:["FRAN","JA"],e:"💇",cat:"complexas",families:[["FRAN","FREN","FRIN","FRON","FRUN"],["JA","JE","JI","JO","JU"]]},
+ {w:"FRANCÊS",s:["FRAN","CÊS"],e:"🥖",cat:"complexas",families:[["FRAN","FREN","FRIN","FRON","FRUN"]]}
 ];
 /* Ilustrações das palavras adicionadas (arquivo "Versão para ser mesclado"): associadas pela palavra */
 WORDS.forEach(w=>{const i=IMAGENS_NOVAS[w.w];if(i)w.img=i});
@@ -1818,7 +1902,7 @@ function renderClassDashboard(){
  $("#backToClassHome").onclick=renderHome;
  renderProfiles();
  if($("#toggleNewClass"))$("#toggleNewClass").onclick=()=>{const f=$("#addClassForm"),o=f.classList.contains("hidden");f.classList.toggle("hidden",!o);$("#toggleNewClass").setAttribute("aria-expanded",o?"true":"false");if(o)$("#className").focus()};
- if($("#deleteClass"))$("#deleteClass").onclick=()=>{const selected=classes.find(c=>c.id===activeClassId&&c.teacherId===activeTeacherId);if(!selected)return;const n=profiles.filter(p=>p.classId===selected.id).length;if(!confirm(`Excluir o grupo “${selected.name}” e ${n} \uE000n||s|c\uE001(s) vinculado(s)? Essa ação não poderá ser desfeita.`))return;classes=classes.filter(c=>c.id!==selected.id);saveClasses();profiles=profiles.filter(p=>p.classId!==selected.id);allProfiles=allProfiles.filter(p=>!(p.teacherId===activeTeacherId&&p.classId===selected.id));saveProfiles();activeId=null;activeClassId=null;const remaining=ensureTeacherClasses(activeTeacherId);activeClassId=remaining.length?remaining[0].id:null;renderClassDashboard()};
+ if($("#deleteClass"))$("#deleteClass").onclick=()=>{const selected=classes.find(c=>c.id===activeClassId&&c.teacherId===activeTeacherId);if(!selected)return;const n=profiles.filter(p=>p.classId===selected.id).length;if(!confirm(`Excluir o grupo “${selected.name}” e ${n} \uE000n||s|c\uE001(s) vinculado(s)? Essa ação não poderá ser desfeita.`))return;if(!backupBeforeDelete("grupo",selected))return;classes=classes.filter(c=>c.id!==selected.id);saveClasses();profiles=profiles.filter(p=>p.classId!==selected.id);allProfiles=allProfiles.filter(p=>!(p.teacherId===activeTeacherId&&p.classId===selected.id));saveProfiles();activeId=null;activeClassId=null;const remaining=ensureTeacherClasses(activeTeacherId);activeClassId=remaining.length?remaining[0].id:null;renderClassDashboard()};
  if($("#classSelect"))$("#classSelect").onchange=()=>{activeClassId=$("#classSelect").value;activeId=null;renderClassDashboard()};
  if($("#addClassForm"))$("#addClassForm").onsubmit=ev=>{ev.preventDefault();const name=$("#className").value.trim();if(!name)return;if(classes.some(c=>c.teacherId===activeTeacherId&&c.name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"))){alert("Você já cadastrou um grupo com esse nome.");return}const c={id:makeId(),teacherId:activeTeacherId,name,created:new Date().toISOString()};classes.push(c);saveClasses();activeClassId=c.id;activeId=null;renderClassDashboard()};
  $("#addPlayer").onclick=()=>{let name=$("#playerName").value.trim();if(!name){alert(isFamily()?"Digite o nome \uE000n|do|s|c\uE001.":"Digite o nome \uE000n|do|s|c\uE001.");return}const cid=isFamily()?(ownClasses[0]&&ownClasses[0].id):activeClassId;if(!cid){alert("Cadastre um grupo antes de cadastrar \uE000n||p|c\uE001.");return}let p={id:makeId(),teacherId:activeTeacherId,classId:cid,name,done:{simples:[],complexas:[]},next:{simples:0,complexas:0},last:null,created:new Date().toISOString()};profiles.push(p);allProfiles.push(p);saveProfiles();activeId=p.id;renderStudentMenu();gmOpen(p)};
@@ -1828,8 +1912,27 @@ function renderProfiles(){
  const classProfiles=(isFamily()?profiles:profiles.filter(p=>p.classId===activeClassId)).slice().sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"pt-BR",{sensitivity:"base",numeric:true}));
  el.innerHTML=classProfiles.length?classProfiles.map(p=>`<div class="profile-wrap profile-name-row"><button class="profile ${p.id===activeId?"active":""}" data-id="${p.id}" aria-label="Abrir atividades de ${esc(p.name)}"><strong>👤 ${esc(p.name)}</strong></button><button class="ghost delete-student-btn compact-delete" data-delete-student="${p.id}" type="button" aria-label="Excluir ${esc(p.name)}" title="Excluir \uE000n||s|c\uE001">🗑️</button></div>`).join(""):(isFamily()?'<p class="muted">Nenhuma \uE000n||s|c\uE001 cadastrada ainda. Use o campo acima para cadastrar a primeira.</p>':(activeClassId?'<p class="muted">Este grupo ainda não tem \uE000n||p|c\uE001. Use o campo acima para cadastrar o primeiro.</p>':'<p class="muted">Cadastre um grupo para começar a adicionar \uE000n||p|c\uE001.</p>'));
  el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{activeId=b.dataset.id;renderStudentMenu()});
- el.querySelectorAll("[data-delete-student]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const id=b.dataset.deleteStudent;const student=profiles.find(p=>p.id===id);if(!student)return;if(!confirm(`Excluir \uE000n|o|s|c\uE001 “${student.name}” e todo o seu progresso? Essa ação não poderá ser desfeita.`))return;profiles=profiles.filter(p=>p.id!==id);allProfiles=allProfiles.filter(p=>!(p.teacherId===activeTeacherId&&p.id===id));if(activeId===id)activeId=null;saveProfiles();renderClassDashboard()})
+ el.querySelectorAll("[data-delete-student]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const id=b.dataset.deleteStudent;const student=profiles.find(p=>p.id===id);if(!student)return;if(!confirm(`Excluir \uE000n|o|s|c\uE001 “${student.name}” e todo o seu progresso? Essa ação não poderá ser desfeita.`))return;if(!backupBeforeDelete("participante",student))return;profiles=profiles.filter(p=>p.id!==id);allProfiles=allProfiles.filter(p=>!(p.teacherId===activeTeacherId&&p.id===id));if(activeId===id)activeId=null;saveProfiles();renderClassDashboard()})
 }
+/* ===== Etapa 6: cópia de segurança opcional antes de excluir grupo ou participante ===== */
+/* devolve true para seguir com a exclusão e false para cancelá-la */
+function backupBeforeDelete(kind,item){
+ try{
+  if(!confirm("Antes de excluir: baixar uma cópia dos dados em um arquivo?\n\nOK = baixar a cópia e depois excluir.\nCancelar = excluir sem baixar cópia."))return true;
+  const now=new Date(),pad=n=>String(n).padStart(2,"0");
+  const data={app:"ABC Alfabetiza Kids",tipo:"copia-antes-de-excluir",quando:now.toISOString()};
+  if(kind==="grupo"){data.grupo=item;data.participantes=profiles.filter(p=>p.classId===item.id)}
+  else data.participante=item;
+  const slug=String(item&&item.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"sem-nome";
+  const fname="copia-"+kind+"-"+slug+"-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes())+".json";
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=fname;a.style.display="none";document.body.appendChild(a);a.click();
+  setTimeout(()=>{try{a.remove();URL.revokeObjectURL(url)}catch(e){}},4000);
+  return true
+ }catch(e){
+  console.warn("Não foi possível baixar a cópia",e);
+  return confirm("Não foi possível baixar a cópia. Excluir mesmo assim?")
+ }}
 /* ===== Jogos liberados por participante: o professor escolhe o que aparece no menu de cada criança =====
    p.games = lista de chaves liberadas; sem lista (participante antigo) = todos os jogos aparecem. */
 function gmCatalog(){
@@ -2167,17 +2270,41 @@ function renderFamConfig(cat){
  category=cat;const ds=famDoneSet(p,cat),groups=famGroupsOf(cat);
  const icons=cat==="simples"?["🌱","🌿","🌳"]:["🌿","🍀","🌳","🌲","🌴"];
  const cards=groups.map((g,i)=>{const G=FAM_GROUPS[g],gl=famGroupList(g),gd=gl.filter(f=>ds.has(f.id)).length;
-  return `<button class="ab-lvl" data-g="${g}" type="button" title="${esc(G.goal)}"><strong>${icons[i]||"🌳"} ${esc(G.name)}</strong><span class="ab-lvl-d">${esc(G.letters)}</span><span class="ab-lvl-s">${esc(G.title)}</span><span class="small">${gd} de ${gl.length} famílias concluídas</span></button>`}).join("");
+  return `<button class="ab-lvl" data-g="${g}" type="button" title="${esc(G.goal)}"><strong>${icons[i]||"🌳"} ${esc(G.name)}</strong><span class="ab-lvl-d">${esc(G.letters)}</span><span class="ab-lvl-s">${esc(G.title)}</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${gl.length?Math.round(gd/gl.length*100):0}"><span style="width:${gl.length?Math.round(gd/gl.length*100):0}%"></span></div><span class="fg-st">${gd} de ${gl.length} famílias concluídas</span></button>`}).join("");
  const ord=()=>famCfgGet(p).order;
  const msg=()=>`${cat==="simples"?"📘":"📗"} Escolha um grupo para jogar · ordem ${ord()==="e"?"embaralhada":"tradicional"}`;
  abShell({title:cat==="simples"?"Sílabas Simples":"Sílabas Complexas",rp:"cat:"+cat,sub:cat==="simples"?"📘 Famílias silábicas":"📗 Famílias silábicas",noSound:true,single:`<div class="ab-board ab-levels fc-lv${groups.length===2?" fc-two":groups.length>3?" fc-many":""}">${cards}</div>`,msg:msg(),onBack:renderStudentMenu});
- /* botão de embaralhar, embaixo, como nos outros jogos */
+ famOrdBtn(p,ord,msg);
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>renderFamGroup(cat,+b.dataset.g));
+}
+/* botão de embaralhar a ordem (tradicional × embaralhada), na barra de baixo; usado na tela dos grupos e na tela de cada grupo */
+function famOrdBtn(p,ord,msg){
  const hr=document.querySelector(".bottom .hud-right"),fs=$("#fsBtn");
  const sb=document.createElement("button");sb.type="button";sb.id="fcShuf";sb.className="hud-btn mini";sb.textContent="🔀";
  const sync=()=>{const on=ord()==="e";sb.classList.toggle("on",on);sb.setAttribute("aria-pressed",on);sb.title=on?"Ordem embaralhada (toque para voltar à tradicional)":"Ordem tradicional (toque para embaralhar)";sb.setAttribute("aria-label",sb.title);abMsg(msg())};
  hr.insertBefore(sb,fs);sync();
  sb.onclick=e=>{e.stopPropagation();const sv=famCfgGet(p);p.famCfg={order:sv.order==="e"?"t":"e",g:sv.g};saveProfiles();sync()};
- document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g,gl=famGroupList(g),first=(gl.find(f=>!ds.has(f.id))||gl[0]).id;famStart({cat,g,order:ord(),start:first})});
+}
+/* ---- Dentro do grupo: escolher UMA família para praticar ou fazer a atividade completa do grupo ---- */
+function renderFamGroup(cat,g){
+ const p=active();if(!p){alert("Cadastre ou selecione \uE000n|um|s|c\uE001 primeiro.");return}
+ g=+g;category=cat;
+ const G=FAM_GROUPS[g],gl=famGroupList(g),ds=famDoneSet(p,cat),gd=gl.filter(f=>ds.has(f.id)).length,pct=gl.length?Math.round(gd/gl.length*100):0;
+ const ord=()=>famCfgGet(p).order,nxt=gl.find(f=>!ds.has(f.id)),first=(nxt||gl[0]).id;
+ const bar=v=>`<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><span style="width:${v}%"></span></div>`;
+ let h=`<button class="ab-lvl fg-all" data-all="1" type="button"><strong>▶️ Atividade completa do ${esc(G.name)}</strong><span class="fg-syl">${gl.length} famílias, uma depois da outra${nxt&&gd?" · continua em "+esc(nxt.label):""}</span>${bar(pct)}<span class="fg-st">${gd} de ${gl.length} famílias concluídas</span></button>`;
+ let sec=null;
+ gl.forEach(f=>{
+  if(f.sec&&f.sec!==sec){h+=`<div class="fg-sec">${esc(f.sec)}</div>`}
+  sec=f.sec||sec;
+  const ok=ds.has(f.id);
+  h+=`<button class="ab-lvl fg-fam${ok?" lido":""}" data-f="${esc(f.id)}" type="button" title="${esc("Praticar só a família "+f.label)}"><strong>${ok?"✅":"🔤"} ${esc(f.label)}</strong><span class="fg-syl">${esc(f.syl.join(" · "))}</span>${bar(ok?100:0)}<span class="fg-st">${ok?"Concluída":"Ainda não concluída"}</span></button>`});
+ const msg=()=>`${cat==="simples"?"📘":"📗"} ${G.name} · escolha uma família ou a atividade completa · ordem ${ord()==="e"?"embaralhada":"tradicional"}`;
+ abShell({title:cat==="simples"?"Sílabas Simples":"Sílabas Complexas",rp:"cat:"+cat,sub:`${G.name} · ${G.title}`,noSound:true,single:`<div class="ab-board ab-levels fg-board">${h}</div>`,msg:msg(),onBack:()=>renderFamConfig(cat)});
+ famOrdBtn(p,ord,msg);
+ const all=document.querySelector(".fg-all");
+ if(all)all.onclick=()=>famStart({cat,g,order:ord(),start:first});
+ document.querySelectorAll(".fg-fam").forEach(b=>b.onclick=()=>famStart({cat,g,order:ord(),start:b.dataset.f,only:true}));
 }
 /* ---- Rodada ----
    Etapa 1: leitura das sílabas, uma de cada vez (aparece a próxima quando a anterior é tocada), ordem escolhida.
@@ -2186,6 +2313,8 @@ function renderFamConfig(cat){
    Etapa 4: leitura de palavras e palavras inventadas formadas com a família (fusão das sílabas).
    Tocar numa sílaba ou palavra toca o som dela. */
 function famSpeak(t){/* sem voz: o(a) mediador(a) fala */}
+/* Palavras inventadas (🪄) escolhidas à mão para as famílias em que o sorteio automático não serve (S, RR, H, Ç, NH, LH, VR, sílabas travadas, nasais e ÃO). Cada família mostra, no máximo, 2 inventadas na Etapa 4; só usam sílabas já ensinadas. Vogais ficam sem inventada. */
+const FAM_PSE={S:[["SEFU",["SE","FU"]],["SIBO",["SI","BO"]]],RR:[["TARRU",["TA","RRU"]],["NERRI",["NE","RRI"]]],H:[["HUFA",["HU","FA"]],["HEPI",["HE","PI"]]],CEDILHA:[["NAÇU",["NA","ÇU"]],["MIÇO",["MI","ÇO"]]],NH:[["TUNHI",["TU","NHI"]],["MANHU",["MA","NHU"]]],LH:[["MALHU",["MA","LHU"]],["TELHI",["TE","LHI"]]],VR:[["NAVRI",["NA","VRI"]],["TUVRE",["TU","VRE"]]],AR:[["ARFU",["AR","FU"]],["ORBI",["OR","BI"]]],AL:[["ALFU",["AL","FU"]],["ELPI",["EL","PI"]]],AS:[["ISPA",["IS","PA"]],["OSTU",["OS","TU"]]],AT:[["ATFE",["AT","FE"]],["UTMA",["UT","MA"]]],BAR:[["BARFU",["BAR","FU"]],["BURPA",["BUR","PA"]]],CAR:[["CARFE",["CAR","FE"]],["CORPU",["COR","PU"]]],GAR:[["GARFU",["GAR","FU"]],["GORPE",["GOR","PE"]]],MAR:[["MARFU",["MAR","FU"]],["MIRPU",["MIR","PU"]]],PAR:[["PARFU",["PAR","FU"]],["PURFA",["PUR","FA"]]],SAR:[["SARFU",["SAR","FU"]],["SORPI",["SOR","PI"]]],TAR:[["TARFU",["TAR","FU"]],["TIRFA",["TIR","FA"]]],CHAR:[["CHARFU",["CHAR","FU"]],["CHORPI",["CHOR","PI"]]],BAL:[["BALFU",["BAL","FU"]],["BULPA",["BUL","PA"]]],NAL:[["NALFU",["NAL","FU"]],["NELPU",["NEL","PU"]]],MAS:[["MASFU",["MAS","FU"]],["MISPE",["MIS","PE"]]],PAS:[["PASFU",["PAS","FU"]],["POSTI",["POS","TI"]]],RAZ:[["PIRAZ",["PI","RAZ"]],["MIRUZ",["MI","RUZ"]]],AN:[["ANFU",["AN","FU"]],["ONTI",["ON","TI"]]],DAN:[["DANFU",["DAN","FU"]],["DUNTI",["DUN","TI"]]],PAN:[["PANTU",["PAN","TU"]],["PONFI",["PON","FI"]]],TAM:[["TAMPU",["TAM","PU"]],["TIMBE",["TIM","BE"]]],PLAN:[["PLANFU",["PLAN","FU"]],["PLINTE",["PLIN","TE"]]],PRAN:[["PRENTI",["PREN","TI"]],["PRONDU",["PRON","DU"]]],FRAN:[["FRENTU",["FREN","TU"]],["FRANDI",["FRAN","DI"]]],AO_NAS:[["NUPÃO",["NU","PÃO"]],["DEFÃO",["DE","FÃO"]]]};
 /* palavras reais de duas sílabas que não podem ser apresentadas como "inventadas" */
 const FAM_REAIS=["PEPA","LELO","MAME","BUBA","PAPO","PIPA","PUPA","POPA","DEDO","DADO","DUDA","LULA","LILA","LOLA","VIVO","VIVA","NINA","COCA","CACO","CUCA","MEMO","MIMO","MIMA","BOBA","BOBO","BEBA","BIBA","TATU","TETO","TITA","TOTO","FIFA","FOFO","GAGO","GUGU","RARO","SOSO","SESI","LELE","DIDI","NANA","NANO","NUNO","MOMO","PEPE","JUJU","BEBE","CUCO","NONA","NENA","TETA","BEBO","FOFA","VIVE","SISA","MIME","XUXA"];
 /* Segmentação SONORA (não é a divisão silábica escolar): RR e SS são dígrafos, um só som: CAR-RO lê-se CA + RRO; PAS-SO lê-se PA + SSO. Usada para ligar a palavra às famílias e para decidir o nível */
@@ -2217,7 +2346,8 @@ function famBuildWords(f){
  const out=[...real];
  const base=f.syl.filter(x=>!/Ã/.test(x)&&x.length<=3);
  /* sem palavras inventadas em: RR (só aparece entre vogais: não há como formar uma palavra inventada legível), VOG e H (sem consoante com som próprio), CEDILHA (o Ç nunca começa palavra), S (S entre vogais soaria como Z) e NH, LH e VR (esses encontros não iniciam palavras do português: a combinação seria foneticamente impossível ou formaria palavras reais). Nas demais famílias a palavra inventada só usa sílabas da própria família (já ensinadas), serve para ler pelos sons, sem adivinhar, e é sempre identificada como 🪄 inventada. */
- if(!["VOG","H","CEDILHA","S","NH","LH","VR","RR"].includes(f.id)&&!(f.sec||"").startsWith("Sílabas travadas")&&base.length>=2){
+ if(FAM_PSE[f.id]){shuffle([...FAM_PSE[f.id]]).slice(0,2).forEach(x=>out.push({t:x[0],s:x[1],pseudo:true}))}
+ else if(!["VOG","H","CEDILHA","S","NH","LH","VR","RR"].includes(f.id)&&!(f.sec||"").startsWith("Sílabas travadas")&&base.length>=2){
   const pairs=[];base.forEach(a=>base.forEach(b=>{if(a!==b)pairs.push([a,b])}));
   const known=famKnown();
   shuffle(pairs).filter(p=>!known.has(p.join(""))).slice(0,2).forEach(p=>out.push({t:p.join(""),s:p,pseudo:true}));
@@ -2230,7 +2360,7 @@ const FAM_KEYS=["","families","read","build","picture"];
 function famStart(cfg){
  const p=active();if(!p)return;
  const list=famGroupList(cfg.g);if(!list.length)return;
- fam={cat:cfg.cat,g:+cfg.g,order:cfg.order==="e"?"e":"t",list:list.map(f=>f.id),idx:Math.max(0,list.findIndex(f=>f.id===cfg.start)),step:1,view:[],shuf:false,done:{},ok:false,words:[],wview:[],l3:null};
+ fam={cat:cfg.cat,g:+cfg.g,order:cfg.order==="e"?"e":"t",list:list.map(f=>f.id),idx:Math.max(0,list.findIndex(f=>f.id===cfg.start)),step:1,view:[],shuf:false,done:{},ok:false,words:[],wview:[],l3:null,only:!!cfg.only};
  category=cfg.cat;
  const sv=famCfgGet(p);p.famCfg={order:fam.order,g:Object.assign({},sv.g,{[cfg.cat]:fam.g})};saveProfiles();
  famBegin();
@@ -2275,7 +2405,7 @@ function renderFamActivity(){
  $("#previousStage").onclick=()=>{noAutoOnce=true;clearTimeout(autoTimer);
   if(fam.ok){fam.ok=false;famGoStep(famNSteps())}
   else if(fam.step>1)famGoStep(fam.step-1)
-  else renderFamConfig(fam.cat);
+  else renderFamGroup(fam.cat,fam.g);
   noAutoOnce=false};
  $("#restartStage").onclick=()=>{if(fam.ok)return;clearTimeout(autoTimer);fam.done[fam.step]=false;lockInput=false;famPrepStep();renderFamStage()};
  $("#nextStage").onclick=()=>{
@@ -2317,15 +2447,16 @@ function famGrid(n){const cols=n<=2?n:n===4?2:3;return {cols,rws:Math.ceil(n/col
 function renderFamStage(){
  const body=$("#stageBody");if(!fam||!body)return;
  const f=famCur(),n=fam.list.length,step=fam.step,ns=famNSteps(),next=$("#nextStage"),restart=$("#restartStage"),sfb=$("#shuffleFamBtn");
- const ft=$("#famTitle");if(ft)ft.textContent=`Família ${f.label} · ${fam.idx+1} de ${n}`;
+ const ft=$("#famTitle");if(ft)ft.textContent=fam.only?`Família ${f.label} · ${FAM_GROUPS[fam.g].name}`:`Família ${f.label} · ${fam.idx+1} de ${n}`;
  const sn=$("#stageName");
  body.className="stage-body stage-families fam-st";
  if(fam.ok){
   if(sn)sn.textContent="Família concluída!";
   const len=f.syl.join("").length+f.syl.length*.5;
   body.innerHTML=`<div class="board win" style="--len:${len}"><div class="win-emoji">🎉</div><div class="win-word">${f.syl.map((sy,i)=>`<span style="color:${PALETTE[i%PALETTE.length]};margin:0 .12em">${esc(sy)}</span>`).join("")}</div><div class="win-msg">Família ${esc(f.label)} concluída!</div>${runObsBtn()}</div>`;runObsBind(body);
-  setFb(fam.idx+1<n?"🎉 Muito bem! Aperte Próxima família.":"🎉 Muito bem! Você terminou o grupo.");
-  next.textContent=fam.idx+1<n?"Próxima família ▶":"Finalizar ▶";next.disabled=false;next.classList.remove("hidden");
+  const more=!fam.only&&fam.idx+1<n;
+  setFb(fam.only?"🎉 Muito bem! Aperte Voltar às famílias.":more?"🎉 Muito bem! Aperte Próxima família.":"🎉 Muito bem! Você terminou o grupo.");
+  next.textContent=fam.only?"Voltar às famílias ▶":more?"Próxima família ▶":"Finalizar ▶";next.disabled=false;next.classList.remove("hidden");
   restart.classList.add("hidden");sfb.classList.add("hidden");return;
  }
  restart.classList.remove("hidden");sfb.classList.remove("hidden");
@@ -2427,7 +2558,7 @@ function famFinish(){
  regConcl(fam.cat,f.id);p.last={category:fam.cat,word:f.id,at:new Date().toISOString()};saveProfiles();
  fam.ok=true;stage="famok";celebrateDone();renderFamStage();autoNext();
 }
-function famAdvance(){if(fam.idx+1<fam.list.length){famGoIdx(fam.idx+1)}else famComplete()}
+function famAdvance(){if(fam.only){clearTimeout(autoTimer);renderFamGroup(fam.cat,fam.g);return}if(fam.idx+1<fam.list.length){famGoIdx(fam.idx+1)}else famComplete()}
 function famComplete(){
  commitStageClock();clearTimeout(autoTimer);document.body.classList.remove("game-mode");if(typeof flStop==="function")flStop();
  stage="complete";const p=active(),G=FAM_GROUPS[fam.g],cat=fam.cat;
@@ -2438,7 +2569,6 @@ function famComplete(){
   onBack:()=>renderFamConfig(cat),onRestart:()=>famStart(cfg)});
  stage="complete";
 }
-function famTotal(cat){return famCatList(cat).length}
 function startCategory(cat){if(!active()){alert("Cadastre ou selecione um jogador primeiro.");return}if(isFamCat(cat)){renderFamConfig(cat);return}category=cat;let ws=wordsFor(cat);if(!ws.length){alert("Não há palavras nesta categoria no banco atual.");return}let next=ws.findIndex(w=>!wordDoneIn(active(),cat,w));if(next<0){renderCompleteCategory();return}currentIndex=next;startWord()}
 function startWord(){clearTimeout(autoTimer);const ws=wordsFor(category);if(currentIndex>=ws.length){renderCompleteCategory();return}let w=ws[currentIndex];chosen=[];shuffled=[];readShuffled=distinct(w.s).map((x,i)=>({s:x,i}));lockInput=false;figureChoices=[];buildShuffled=[];famShuffled=null;famMode=0;famBase=null;stageDone={};stage=isMontar()?"read":"families";const p=active();p.activityLog=p.activityLog||[];currentRun=ensureRunStats({id:makeId(),category,word:w.w,started:new Date().toISOString(),updated:new Date().toISOString(),completed:false,stages:{families:newStageStats(),read:newStageStats(),build:newStageStats(),picture:newStageStats()}});p.activityLog.push(currentRun);saveProfiles();renderActivity()}
 function shuffleTokens(arr){const items=arr.map((x,i)=>({s:x,i}));if(items.length<2)return items;let out,t=0;do{out=shuffle([...items]);t++}while(out.map(x=>x.s).join("|")===arr.join("|")&&t<30);return out}
@@ -2675,7 +2805,6 @@ let soundOn=false,lockInput=false;
 function kaSet(on){soundOn=false;try{abSound=soundOn}catch(e){}
  try{localStorage.setItem("jl_audio",soundOn?"1":"0");localStorage.setItem("jl_absound",soundOn?"1":"0")}catch(e){}
  document.querySelectorAll("#soundBtn").forEach(b=>{b.textContent=soundOn?"🔊":"🔇"});}
-function kaClick(){/* sem áudio */}
 const PALETTE=["#ff3da8","#ff8a1f","#2f9cf4","#22b573"];
 function distinct(a){return a.filter((x,i)=>a.indexOf(x)===i)}
 function sylColor(w,sy){let i=distinct(w.s).indexOf(sy);if(i<0&&w.s)i=distinct(famEff(w)).indexOf(sy);return i<0?"#b8bfd6":PALETTE[i%PALETTE.length]}
@@ -2753,7 +2882,7 @@ function renderStage(){
   bindMarks(".cell","read","🎉 Muito bem! Aperte Já li.");
  }else if(stage==="build"){
   const opts=buildShuffled;
-  body.innerHTML=`<div class="board build"><div class="opts" style="--n:${opts.length}">${opts.map(o=>`<button type="button" class="opt" data-opt="${o.i}" style="--len:${o.s.length}" ${chosen.some(c=>c.i===o.i)?"disabled":""}><span class="cell-t">${esc(o.s)}</span></button>`).join("")}</div></div>${sideHTML(w,"build",false)}`;
+  body.innerHTML=`<div class="board build"><div class="opts" style="${optGrid(opts.map(o=>o.s))}">${opts.map(o=>`<button type="button" class="opt" data-opt="${o.i}" ${chosen.some(c=>c.i===o.i)?"disabled":""}><span class="cell-t">${esc(o.s)}</span></button>`).join("")}</div></div>${sideHTML(w,"build",false)}`;
   body.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
    const i=Number(b.dataset.opt);if(lockInput||stageDone.build||chosen.some(c=>c.i===i))return;
    chosen.push({s:buildShuffled.find(o=>o.i===i).s,i});
@@ -3301,7 +3430,6 @@ function fnBindPics(ok,onOk,onBad,tok){
   else{b.disabled=true;b.classList.add("wrong");onBad(b)}};
  all.forEach(b=>b.onclick=()=>pick(b));
  if(CFG.skip)setTimeout(()=>{if(abAlive(tok)&&!solved){const r=all.find(x=>x.dataset.w===ok);if(r)asAuto(()=>r.click())}},900)}
-function rimaTxt(w){const x=FNW[w];if(!x||!x.s)return"";const sy=x.s.split("-");return "-"+sy.slice(Math.max(0,x.t-1)).join("").replace(/^(?:qu|gu|[^aeiouáàâãéêíóôõú])+/i,"")}
 function fnDecoys(w,n){const base=[...w],ex=[];base.forEach(c=>{const b=c.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(b!==c&&!ex.includes(b))ex.push(b)});
  const pool="ABCDEFGHIJLMNOPRSTUV".split("").filter(c=>!base.includes(c)&&!ex.includes(c));let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))%997;
  while(ex.length<n&&pool.length){ex.push(pool.splice(h%pool.length,1)[0]);h+=7}return ex}
@@ -5566,6 +5694,8 @@ function trail(g){say([]);grp=g||grp;const p=active();if(!p){renderClassDashboar
  abShell({title:"Sílabas e palavras",rp:"cat:"+grp,sub:grp==="simples_montar"?"🧩 Palavras Simples":"🧩 Palavras Complexas",noSound:true,single:`<div class="ab-board ab-levels ab-trail" style="overflow-y:auto;align-content:start;align-content:safe center;grid-template-rows:none;grid-auto-rows:minmax(clamp(58px,11vh,84px),auto)">${cards}${acts}</div>`,msg:"🧩 Escolha um nível ou atividade para jogar",onBack:renderStudentMenu});
  document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>startLv(+b.dataset.lv));
  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="rr"?lesson():startQ(b.dataset.act))}
+/* Alternativas em cartões horizontais, todos do mesmo tamanho e com a letra do mesmo tamanho (o tamanho segue a maior sílaba/palavra, para o tamanho não servir de dica) */
+function optGrid(a){const n=a.length,c=n<=3?1:n<=8?2:3,r=Math.ceil(n/c),m=Math.max(2,...a.map(x=>String(x).length));return `--n:${n};--c:${c};--r:${r};--len:${m}`}
 /* ---- palavra: etapa 1 ditado, etapa 2 leitura ---- */
 let ST=null;
 function startLv(l){const p=active(),list=inLv(l);let i=list.findIndex(x=>!isDone(p,x));if(i<0)i=0;ST={lv:l,list,i,i0:i};if(window.medPwMix)try{window.medPwMix(ST,{bank,isDone,D})}catch(e){}word1()}
@@ -5578,7 +5708,7 @@ function word1(){const S=ST;if(window.medPwGate)try{window.medPwGate(S)}catch(e)
  $("#pwHelp").onclick=()=>{if(S.ok)return;S.help++;rec(x.w,{help:1});const k=S.opts.findIndex((o,i)=>o===x.s[S.got.length]&&!S.got.some(g=>g.i===i));draw1(k);say([...aW(x.w),{gap:300},...aS(x.s)]);fb("💡 O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. A sílaba brilhando é a próxima.")}}
 function draw1(hint){const S=ST,x=S.list[S.i],n=x.s.length;
  const slots=x.s.map((sy,i)=>{const g=S.got[i];return `<div class="slot-wrap"><button type="button" class="slot2 ${S.ok?"ok":g?"fill":"empty"}" data-slot="${i}" style="${S.ok?"color:"+COL[i%4]:""}">${S.ok?esc(sy):g?esc(g.s):"&nbsp;"}</button></div>`}).join("");
- $("#stageBody").innerHTML=`${ori(ori3((x.lv>=5?"Fale a palavra ou sílaba solicitada e peça \uE000n|ao|s|c\uE001 que selecione as opções na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.":"Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que selecione as sílabas na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.")+rNota(x),`Fale <b class="pw-hl">${esc(x.s.join("-"))}</b>.`))}<div class="pw-row"><div class="board build"><div class="opts" style="--n:${S.opts.length}">${S.opts.map((o,i)=>`<button type="button" class="opt${hint===i?" hint":""}" data-i="${i}" style="--len:${o.length}" ${S.ok||S.got.some(g=>g.i===i)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button><div class="slots" style="--n:${n}">${slots}</div></div>${S.ok?`<div class="fig-box">${fig(x)}</div>`:`<div></div>`}</div></div>`;
+ $("#stageBody").innerHTML=`${ori(ori3((x.lv>=5?"Fale a palavra ou sílaba solicitada e peça \uE000n|ao|s|c\uE001 que selecione as opções na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.":"Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que selecione as sílabas na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.")+rNota(x),`Fale <b class="pw-hl">${esc(x.s.join("-"))}</b>.`))}<div class="pw-row"><div class="board build"><div class="opts" style="${optGrid(S.opts)}">${S.opts.map((o,i)=>`<button type="button" class="opt${hint===i?" hint":""}" data-i="${i}" ${S.ok||S.got.some(g=>g.i===i)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button><div class="slots" style="--n:${n}">${slots}</div></div>${S.ok?`<div class="fig-box">${fig(x)}</div>`:`<div></div>`}</div></div>`;
  $("#pwEar").onclick=()=>verPalavra(x.w);
  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{if(S.ok)return;const i=+b.dataset.slot;if(!S.got[i])return;S.got.length=i;draw1()});
  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(S.ok)return;const i=+b.dataset.i;S.got.push({s:S.opts[i],i});say([{k:"s",t:S.opts[i]}]);
@@ -5617,7 +5747,7 @@ function startQ(kind){let qs;
  if(qs.length<3){alert("Ainda há poucas palavras para esta atividade.");return}Q={kind,qs,i:0,ok:0,err:0,help:0,att:0};qn()}
 function qn(){const Z=Q,q=Z.qs[Z.i];Z.first=true;Z.done=false;Z.off=new Set();const reshuf=()=>{const o=q.opts.slice();let t=0;do{q.opts=shuf(o)}while(t++<10&&o.length>1&&q.opts.join("|")===o.join("|"))};
  shell(`Pergunta ${Z.i+1} de ${Z.qs.length}`,QT[Z.kind],()=>trail());if(Z.rfOn&&Z.i>=Z.rfStart&&window.Reforco)Reforco.badge(Z.i-Z.rfStart+1,Z.qs.length-Z.rfStart);
- const draw=()=>{$("#stageBody").innerHTML=`${ori(Z.kind==="mix"?ori3("Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que a selecione. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta. Quando a imagem não for apresentada, esta é uma palavra inventada.",`Fale <b class="pw-hl">${esc(q.t)}</b>.`):ori2(`<b class="pw-hl">${esc(q.t)}</b>`,(q.k||Z.kind)==="pse"?"Toque na palavra inventada que o(a) mediador(a) falou.":"Toque na palavra que o(a) mediador(a) falou."))}<div class="pw-row"><div class="board build"><div class="opts" style="--n:${q.opts.length}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" style="--len:${o.length}" ${Z.done||Z.off.has(o)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button>${Z.done&&q.x.p?`<div class="slots" style="--n:${q.x.s.length}">${q.x.s.map((sy,i)=>`<div class="slot-wrap"><button type="button" class="slot2 ok" style="color:${COL[i%4]}">${esc(sy)}</button></div>`).join("")}</div>`:""}</div>${Z.done?`<div class="fig-box">${fig(q.x)}</div>`:"<div></div>"}</div></div>`;
+ const draw=()=>{$("#stageBody").innerHTML=`${ori(Z.kind==="mix"?ori3("Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que a selecione. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta. Quando a imagem não for apresentada, esta é uma palavra inventada.",`Fale <b class="pw-hl">${esc(q.t)}</b>.`):ori2(`<b class="pw-hl">${esc(q.t)}</b>`,(q.k||Z.kind)==="pse"?"Toque na palavra inventada que o(a) mediador(a) falou.":"Toque na palavra que o(a) mediador(a) falou."))}<div class="pw-row"><div class="board build"><div class="opts" style="${optGrid(q.opts)}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" ${Z.done||Z.off.has(o)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button>${Z.done&&q.x.p?`<div class="slots" style="--n:${q.x.s.length}">${q.x.s.map((sy,i)=>`<div class="slot-wrap"><button type="button" class="slot2 ok" style="color:${COL[i%4]}">${esc(sy)}</button></div>`).join("")}</div>`:""}</div>${Z.done?`<div class="fig-box">${fig(q.x)}</div>`:"<div></div>"}</div></div>`;
   $("#pwEar").onclick=()=>verPalavra(q.t);
   document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const inRfQ=Z.rfOn&&Z.i>=Z.rfStart;if(inRfQ)Z.rfAt=(Z.rfAt||0)+1;else Z.att++;
    if(q.opts[i]===q.t){Z.done=true;if(Z.first){if(inRfQ)Z.rfOk=(Z.rfOk||0)+1;else Z.ok++}celebrateDone();abTick(true);draw();fb("✅ Isso mesmo: "+q.t+"!");setTimeout(()=>say(aW(q.t)),300);const last=Z.i+1>=Z.qs.length;const rfq=last&&window.Reforco&&Reforco.qPend(Z);nextBtn(last&&!rfq?"Ver resultado ▶":"Próxima ▶",()=>{if(last){if(window.Reforco&&Reforco.qMore(Z)){Z.i++;qn()}else qEnd()}else{Z.i++;qn()}});if(rfq)setTimeout(()=>{const n=$("#nextStage");if(stage==="pw"&&Z.done&&n&&!n.disabled)n.click()},Reforco.ms)}
@@ -6391,16 +6521,21 @@ wrap("abShell",function(c){run(document.getElementById("appMain"),((c&&c.title)|
    Evita a quebra no meio da sílaba (ex.: RA/N); o tamanho é ajustado pelo script "silaba-ajuste". */
 .ab-opts:not(.fn-opts) .ab-opt,.ab-tile{white-space:nowrap;overflow-wrap:normal;word-break:keep-all;hyphens:none}
 .ab-opts:not(.fn-opts) .ab-opt .ab-pair{white-space:nowrap}
+
+/* Alternativas horizontais e com letras do mesmo tamanho (sem pistas pelo tamanho) */
+.board.build .opts{grid-template-columns:repeat(var(--c,var(--n)),minmax(0,1fr));grid-auto-rows:var(--rh,auto);--rh:min(24cqh,calc((100cqh - 6cqw - (var(--r,1) - 1) * 3cqw) / var(--r,1)));align-content:center}
+.board.build .opt{flex-direction:row}
+.board.build .opt .cell-t{font-size:min(calc(var(--rh) * .56),calc((100cqw - 6cqw - (var(--c,1) - 1) * 3cqw) / var(--c,1) * .84 / (var(--len,2) * .62 + .2)))}
 </style>
 <script id="silaba-ajuste">
 /* Ajuste automático do tamanho do texto de sílabas/letras ao quadrado (somente reduz, nunca amplia).
    Nas fileiras de alternativas (.ab-opts) todas recebem o mesmo tamanho, para não sugerir a resposta. */
 (function(){
 "use strict";
-var SEL=".ab-opt,.ab-tile,.fchip,.slot2,.cell-t",MARGIN=.9,MINPX=9,ver=0,busy=false,cache=new WeakMap(),
+var SEL=".ab-opt,.ab-tile,.fchip,.slot2,.cell-t,.fw-t",MARGIN=.9,MINPX=9,ver=0,busy=false,cache=new WeakMap(),
  ro=window.ResizeObserver?new ResizeObserver(function(){fitAll()}):null;
 function eligible(e){
- if(e.classList.contains("fn-ghost"))return false;
+ if(e.classList.contains("fn-ghost")||e.classList.contains("dg"))return false;
  if(e.classList.contains("ab-opt")&&(e.closest(".fn-opts")||e.querySelector(".fn-em")))return false;
  return true}
 function boxOf(e){return e.classList.contains("cell-t")?(e.closest(".cell,.opt")||e.parentElement||e):e}
@@ -6410,15 +6545,20 @@ function textW(e,b){/* largura real do texto, descontando transformações (zoom
  var w=r.getBoundingClientRect().width,s=b.offsetWidth?b.getBoundingClientRect().width/b.offsetWidth:1;return w/(s||1)}
 function key(e,b){var g=e.closest(".game");return b.clientWidth+"x"+b.clientHeight+"|"+(g?g.className:"")+"|"+ver+"|"+e.textContent}
 function units(list){
+ /* agrupa as peças irmãs (mesma fileira/quadro): todas ficam com o mesmo tamanho de letra */
  var m=new Map(),u=[];
- list.forEach(function(e){var p=e.parentElement;
-  if(e.classList.contains("ab-opt")&&p&&p.classList.contains("ab-opts")){var a=m.get(p);if(!a){a=[];m.set(p,a);u.push(a)}a.push(e)}
-  else u.push([e])});
+ list.forEach(function(e){
+  var c=e.classList.contains("ab-opt")?e.parentElement:e.classList.contains("ab-tile")?e.parentElement:(e.closest(".opts,.slots,.fam-chips,.ab-board,.board")||e.parentElement),
+      k=(e.className||"").split(" ")[0],mm=m.get(c);
+  if(!mm){mm=new Map();m.set(c,mm)}
+  var a=mm.get(k);if(!a){a=[];mm.set(k,a);u.push(a)}a.push(e)});
  return u}
 function fitUnit(u){
  var bx=u.map(boxOf),ks=u.map(function(e,i){return key(e,bx[i])});
  if(u.every(function(e,i){return cache.get(e)===ks[i]}))return;
  u.forEach(function(e){e.style.fontSize=""});
+ var fm=0;u.forEach(function(e){var f=parseFloat(getComputedStyle(e).fontSize)||0;if(f&&(!fm||f<fm-.4))fm=f});
+ if(fm&&u.some(function(e){return Math.abs((parseFloat(getComputedStyle(e).fontSize)||0)-fm)>.4}))u.forEach(function(e){e.style.fontSize=fm+"px"});
  var min=1;
  u.forEach(function(e,i){var a=avail(bx[i])*MARGIN;if(a<=0)return;var w=textW(e,bx[i]);if(w>a)min=Math.min(min,a/w)});
  if(min<1)u.forEach(function(e){var fs=parseFloat(getComputedStyle(e).fontSize)||16;e.style.fontSize=Math.max(MINPX,fs*min)+"px"});
@@ -6661,7 +6801,6 @@ function sessInfo(){
 }
 function liveIds(S){return S.s.pids.filter(function(id){return !!P(id)})}
 function members(S){return liveIds(S).map(P)}
-function inSess(p){var S=sessInfo();return !!(S&&p&&S.s.pids.indexOf(p.id)>=0)}
 function nextOf(S){var ids=liveIds(S);if(ids.length<2)return null;var i=ids.indexOf(S.s.cur);return ids[(i+1)%ids.length]}
 function curOf(S){var ids=liveIds(S);return ids.indexOf(S.s.cur)>=0?S.s.cur:(ids[0]||null)}
 
@@ -6711,7 +6850,7 @@ var BLD={
     var f=null;try{f=famCur()}catch(e){}
     var lab0="Sílabas e palavras • "+nm(catLabel(fam.cat));
     if(L.fin){
-      if(fam.idx+1<fam.list.length){var n=clone(fam);n.idx=fam.idx+1;n.ok=false;n.step=1;var f2=famOf(n.list[n.idx]);return {key:key,e:"fam",lab0:lab0,lab:lab0+" • Família "+(f2?f2.label:""),st:{fam:n,restart:1}}}
+      if(!fam.only&&fam.idx+1<fam.list.length){var n=clone(fam);n.idx=fam.idx+1;n.ok=false;n.step=1;var f2=famOf(n.list[n.idx]);return {key:key,e:"fam",lab0:lab0,lab:lab0+" • Família "+(f2?f2.label:""),st:{fam:n,restart:1}}}
       return {drop:key};
     }
     if(!/^fam[1-4]$/.test(stage))return null;
@@ -6982,12 +7121,6 @@ function openOv(){
 }
 
 /* ---------- decoração das telas existentes (somente acréscimos) ---------- */
-function bannerHTML(S){
-  var cur=curOf(S);return '<div class="grp-banner"><span>👥 <b>Atendimento em grupo em andamento</b>'+(cur?' · vez de <b>'+X(P(cur).name)+'</b>':"")+'</span><span class="grp-sp"></span><button class="primary" data-grp="open" type="button">Abrir atendimento</button><button class="ghost" data-grp="end" type="button">Finalizar</button></div>';
-}
-function bindBanner(root){
-  qa("[data-grp]",root).forEach(function(b){b.onclick=function(){var a=b.dataset.grp;if(a==="open")grpManager();else if(a==="end")grpFinish();else if(a==="new")grpSetup()}});
-}
 function decorateClass(){
   var tl=q("#appMain .topline-actions"),back=q("#backToClassHome");
   if(q("#grpDashBtn"))return;
