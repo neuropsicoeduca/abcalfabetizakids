@@ -2571,7 +2571,7 @@ function famComplete(){
 }
 function startCategory(cat){if(!active()){alert("Cadastre ou selecione um jogador primeiro.");return}if(isFamCat(cat)){renderFamConfig(cat);return}category=cat;let ws=wordsFor(cat);if(!ws.length){alert("Não há palavras nesta categoria no banco atual.");return}let next=ws.findIndex(w=>!wordDoneIn(active(),cat,w));if(next<0){renderCompleteCategory();return}currentIndex=next;startWord()}
 function startWord(){clearTimeout(autoTimer);const ws=wordsFor(category);if(currentIndex>=ws.length){renderCompleteCategory();return}let w=ws[currentIndex];chosen=[];shuffled=[];readShuffled=distinct(w.s).map((x,i)=>({s:x,i}));lockInput=false;figureChoices=[];buildShuffled=[];famShuffled=null;famMode=0;famBase=null;stageDone={};stage=isMontar()?"read":"families";const p=active();p.activityLog=p.activityLog||[];currentRun=ensureRunStats({id:makeId(),category,word:w.w,started:new Date().toISOString(),updated:new Date().toISOString(),completed:false,stages:{families:newStageStats(),read:newStageStats(),build:newStageStats(),picture:newStageStats()}});p.activityLog.push(currentRun);saveProfiles();renderActivity()}
-function shuffleTokens(arr){const items=arr.map((x,i)=>({s:x,i}));if(items.length<2)return items;let out,t=0;do{out=shuffle([...items]);t++}while(out.map(x=>x.s).join("|")===arr.join("|")&&t<30);return out}
+function shuffleTokens(arr){const items=arr.map((x,i)=>({s:x,i}));if(items.length<2)return items;let out,t=0;const rev=[...arr].reverse().join("|");do{out=shuffle([...items]);t++}while((out.map(x=>x.s).join("|")===arr.join("|")||(arr.length>2&&out.map(x=>x.s).join("|")===rev))&&t<30);return out}
 function shuffleDiff(l){if(l.length<2)return [...l];let o,t=0;do{o=shuffle([...l]);t++}while(o.join()===l.join()&&t<30);return o}
 function updateShuffleBtn(){const b=$("#shuffleFamBtn");if(!b)return;const tips=["Embaralhar as sílabas de cada família","Embaralhar as famílias entre si","Voltar à ordem alfabética"];b.title=tips[famMode];b.setAttribute("aria-label",tips[famMode]);let d=b.querySelector(".step-dots");if(!d){d=document.createElement("span");d.className="step-dots";b.appendChild(d)}d.textContent=famMode?"●".repeat(famMode):""}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -5657,8 +5657,23 @@ const aModel=x=>[...aS(x.s),{gap:250},{k:"w",t:x.w}];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const COL=["#ff3da8","#ff8a1f","#2f9cf4","#22b573"];
 /* Embaralha as opções evitando que sílabas consecutivas da palavra (em qualquer sentido) fiquem lado a lado, e que repita a ordem anterior */
-const shufSeq=(items,seq,prev)=>{const adj=a=>{let n=0;for(let i=0;i<a.length-1;i++)for(let k=0;k<seq.length-1;k++)if((a[i]===seq[k]&&a[i+1]===seq[k+1])||(a[i]===seq[k+1]&&a[i+1]===seq[k]))n++;return n},same=(a,b)=>!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
- let best=null,bs=1e9;for(let t=0;t<400;t++){const c=shuf([...items]),sc=adj(c)+(same(c,prev)?50:0);if(sc<bs){bs=sc;best=c;if(!sc)break}}return best||[...items]};
+/* Colunas da grade de alternativas do "Junte as sílabas" (a mesma em qualquer orientação da tela) */
+function gridC(n){return n<=3?n:n===4?2:n<=6?3:4}
+/* Quantas sílabas erradas entram, conforme o tamanho da palavra certa */
+function nDis(k){return k<=1?2:k<=3?3:k===4?4:k}
+/* Embaralha as alternativas de forma aleatória, sem padrão de posição. Única regra: duas sílabas certas nunca ficam encostadas (lado a lado ou uma embaixo da outra). Ao embaralhar de novo, não devolve a mesma disposição. */
+const shufSeq=(items,seq,prev)=>{const n=items.length,c=gridC(n),
+ adj=(i,j)=>{const ri=Math.floor(i/c),rj=Math.floor(j/c);return (ri===rj&&Math.abs(i-j)===1)||(Math.abs(ri-rj)===1&&i%c===j%c)},
+ same=(a,b)=>!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]),
+ pool=[...items],right=[];seq.forEach(x=>{const k=pool.indexOf(x);if(k>=0)right.push(pool.splice(k,1)[0])});
+ for(let t=0;t<600;t++){const pos=[];for(const ce of shuf([...Array(n).keys()]))if(pos.length<right.length&&!pos.some(p=>adj(p,ce)))pos.push(ce);
+  if(pos.length<right.length)continue;
+  const rs=shuf(right),ws=shuf(pool),a=new Array(n);let ri=0,wi=0;for(let i=0;i<n;i++)a[i]=pos.includes(i)?rs[ri++]:ws[wi++];
+  if(!same(a,prev))return a}
+ return shuf([...items])};
+function spreadQs(qs){return qs}
+/* Sem imagens neste bloco: após o acerto não se mostra figura. Só as palavras inventadas ganham o aviso 🪄. */
+const figBox=x=>x&&x.p?`<div class="fig-box">${fig(x)}</div>`:"<div></div>";
 const fig=(x,nocap)=>x.p?`<div class="fig-emoji">🪄</div><div class="fig-cap">palavra inventada</div>`:`<div class="fig-emoji">${figureMarkup({w:x.w,e:x.e,img:x.img})}</div>${nocap?"":`<div class="fig-cap">${esc(x.w)}</div>`}`;
 /* ---- casca do jogo (mesmo layout das demais atividades) ---- */
 function shell(title,sub,back){
@@ -5695,20 +5710,20 @@ function trail(g){say([]);grp=g||grp;const p=active();if(!p){renderClassDashboar
  document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>startLv(+b.dataset.lv));
  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="rr"?lesson():startQ(b.dataset.act))}
 /* Alternativas em cartões horizontais, todos do mesmo tamanho e com a letra do mesmo tamanho (o tamanho segue a maior sílaba/palavra, para o tamanho não servir de dica) */
-function optGrid(a){const n=a.length,c=n<=3?1:n<=8?2:3,r=Math.ceil(n/c),m=Math.max(2,...a.map(x=>String(x).length));return `--n:${n};--c:${c};--r:${r};--len:${m}`}
+function optGrid(a,syl){const n=a.length,c=syl?gridC(n):n<=3?1:n<=8?2:3,r=Math.ceil(n/c),m=Math.max(2,...a.map(x=>String(x).length));return `--n:${n};--c:${c};--r:${r};--len:${m}`}
 /* ---- palavra: etapa 1 ditado, etapa 2 leitura ---- */
 let ST=null;
 function startLv(l){const p=active(),list=inLv(l);let i=list.findIndex(x=>!isDone(p,x));if(i<0)i=0;ST={lv:l,list,i,i0:i};if(window.medPwMix)try{window.medPwMix(ST,{bank,isDone,D})}catch(e){}word1()}
-function distract(x){const pool=bank().filter(y=>y.lv<=x.lv&&!y.p===!x.p).flatMap(y=>y.s),need=new Set(x.s);
- const sim=distinct(pool).filter(s=>!need.has(s)&&x.s.some(t=>t[0]===s[0]||t.slice(-1)===s.slice(-1)));
- return shuf(sim.length>=2?sim:distinct(pool).filter(s=>!need.has(s))).slice(0,2)}
-function word1(){const S=ST;if(window.medPwGate)try{window.medPwGate(S)}catch(e){}const x=S.list[S.i];S.got=[];S.ok=false;S.err=0;S.help=0;S.logged=false;S.lo=S.lo||{};S.opts=shufSeq([...x.s,...distract(x)],x.s,S.lo[x.w]);S.lo[x.w]=S.opts;
+function distract(x,n=2){const pool=bank().filter(y=>y.lv<=x.lv&&!y.p===!x.p).flatMap(y=>y.s),need=new Set(x.s);
+ const sim=distinct(pool).filter(s=>!need.has(s)&&x.s.some(t=>t[0]===s[0]||t.slice(-1)===s.slice(-1))),rest=distinct(pool).filter(s=>!need.has(s)&&!sim.includes(s));
+ return [...shuf(sim),...shuf(rest)].slice(0,n)}
+function word1(){const S=ST;if(window.medPwGate)try{window.medPwGate(S)}catch(e){}const x=S.list[S.i];S.got=[];S.ok=false;S.err=0;S.help=0;S.logged=false;S.lo=S.lo||{};S.opts=shufSeq([...x.s,...distract(x,nDis(x.s.length))],x.s,S.lo[x.w]);S.lo[x.w]=S.opts;
  shell(`Palavra ${S.i+1} de ${S.list.length}`,`Etapa 1 · Junte as sílabas`,()=>trail());if(S.rfOn&&S.i>=S.rfStart&&window.Reforco)Reforco.badge(S.i-S.rfStart+1,S.list.length-S.rfStart);draw1();setTimeout(()=>say(aW(x.w)),300);
  fb("Toque nas sílabas na ordem da palavra");{const sh=$("#pwShuf");sh.classList.remove("hidden");sh.onclick=()=>{if(S.ok)return;S.got=[];S.opts=shufSeq(S.opts,x.s,S.opts);draw1();fb("🔀 Sílabas embaralhadas! Toque nas sílabas na ordem da palavra.")}}{const r=$("#pwRestart");r.classList.remove("hidden");r.onclick=()=>{S.ok=false;S.got=[];const nb=$("#nextStage");nb.disabled=true;nb.textContent="Próxima ▶";draw1();say(aW(x.w));fb("↻ Vamos recomeçar! O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. Toque nas sílabas na ordem.")}}
  $("#pwHelp").onclick=()=>{if(S.ok)return;S.help++;rec(x.w,{help:1});const k=S.opts.findIndex((o,i)=>o===x.s[S.got.length]&&!S.got.some(g=>g.i===i));draw1(k);say([...aW(x.w),{gap:300},...aS(x.s)]);fb("💡 O(A) MEDIADOR(A) DEVE REPETIR A PALAVRA. A sílaba brilhando é a próxima.")}}
 function draw1(hint){const S=ST,x=S.list[S.i],n=x.s.length;
  const slots=x.s.map((sy,i)=>{const g=S.got[i];return `<div class="slot-wrap"><button type="button" class="slot2 ${S.ok?"ok":g?"fill":"empty"}" data-slot="${i}" style="${S.ok?"color:"+COL[i%4]:""}">${S.ok?esc(sy):g?esc(g.s):"&nbsp;"}</button></div>`}).join("");
- $("#stageBody").innerHTML=`${ori(ori3((x.lv>=5?"Fale a palavra ou sílaba solicitada e peça \uE000n|ao|s|c\uE001 que selecione as opções na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.":"Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que selecione as sílabas na ordem correta. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta.")+rNota(x),`Fale <b class="pw-hl">${esc(x.s.join("-"))}</b>.`))}<div class="pw-row"><div class="board build"><div class="opts" style="${optGrid(S.opts)}">${S.opts.map((o,i)=>`<button type="button" class="opt${hint===i?" hint":""}" data-i="${i}" ${S.ok||S.got.some(g=>g.i===i)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button><div class="slots" style="--n:${n}">${slots}</div></div>${S.ok?`<div class="fig-box">${fig(x)}</div>`:`<div></div>`}</div></div>`;
+ $("#stageBody").innerHTML=`${ori(ori3((x.lv>=5?"Fale a palavra ou sílaba solicitada e peça \uE000n|ao|s|c\uE001 que selecione as opções na ordem correta. Após concluir, incentive\uE000r|-o\uE001 a ler a palavra em voz alta.":"Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que selecione as sílabas na ordem correta. Após concluir, incentive\uE000r|-o\uE001 a ler a palavra em voz alta.")+rNota(x),`Fale <b class="pw-hl">${esc(x.s.join("-"))}</b>.`))}<div class="pw-row pw-col"><div class="board build"><div class="opts" style="${optGrid(S.opts,true)}">${S.opts.map((o,i)=>`<button type="button" class="opt${hint===i?" hint":""}" data-i="${i}" ${S.ok||S.got.some(g=>g.i===i)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button><div class="slots" style="--n:${n}">${slots}</div></div>${S.ok?figBox(x):`<div></div>`}</div></div>`;
  $("#pwEar").onclick=()=>verPalavra(x.w);
  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{if(S.ok)return;const i=+b.dataset.slot;if(!S.got[i])return;S.got.length=i;draw1()});
  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(S.ok)return;const i=+b.dataset.i;S.got.push({s:S.opts[i],i});say([{k:"s",t:S.opts[i]}]);
@@ -5744,10 +5759,10 @@ function startQ(kind){let qs;
  if(kind==="mix")qs=makeQs(kind);
  else if(kind==="rr"){let n=1;try{n=nivelAtual(active())}catch(e){}if(n<3){alert("Esta atividade é liberada quando você chegar ao nível 3 (R forte e R fraco). Antes disso, ela anteciparia letras ainda não ensinadas.");return}const lim=Math.min(12,n);qs=makeQs(kind,x=>x.lv<=lim)}
  else{const lim=qLim(1,4);qs=makeQs(kind,x=>x.lv<=lim)}
- if(qs.length<3){alert("Ainda há poucas palavras para esta atividade.");return}Q={kind,qs,i:0,ok:0,err:0,help:0,att:0};qn()}
+ if(qs.length<3){alert("Ainda há poucas palavras para esta atividade.");return}spreadQs(qs);Q={kind,qs,i:0,ok:0,err:0,help:0,att:0};qn()}
 function qn(){const Z=Q,q=Z.qs[Z.i];Z.first=true;Z.done=false;Z.off=new Set();const reshuf=()=>{const o=q.opts.slice();let t=0;do{q.opts=shuf(o)}while(t++<10&&o.length>1&&q.opts.join("|")===o.join("|"))};
  shell(`Pergunta ${Z.i+1} de ${Z.qs.length}`,QT[Z.kind],()=>trail());if(Z.rfOn&&Z.i>=Z.rfStart&&window.Reforco)Reforco.badge(Z.i-Z.rfStart+1,Z.qs.length-Z.rfStart);
- const draw=()=>{$("#stageBody").innerHTML=`${ori(Z.kind==="mix"?ori3("Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que a selecione. Após concluir, a imagem será exibida; incentive\uE000r|-o\uE001 a ler a palavra em voz alta. Quando a imagem não for apresentada, esta é uma palavra inventada.",`Fale <b class="pw-hl">${esc(q.t)}</b>.`):ori2(`<b class="pw-hl">${esc(q.t)}</b>`,(q.k||Z.kind)==="pse"?"Toque na palavra inventada que o(a) mediador(a) falou.":"Toque na palavra que o(a) mediador(a) falou."))}<div class="pw-row"><div class="board build"><div class="opts" style="${optGrid(q.opts)}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" ${Z.done||Z.off.has(o)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button>${Z.done&&q.x.p?`<div class="slots" style="--n:${q.x.s.length}">${q.x.s.map((sy,i)=>`<div class="slot-wrap"><button type="button" class="slot2 ok" style="color:${COL[i%4]}">${esc(sy)}</button></div>`).join("")}</div>`:""}</div>${Z.done?`<div class="fig-box">${fig(q.x)}</div>`:"<div></div>"}</div></div>`;
+ const draw=()=>{$("#stageBody").innerHTML=`${ori(Z.kind==="mix"?ori3("Fale a palavra solicitada e peça \uE000n|ao|s|c\uE001 que a selecione. Após concluir, incentive\uE000r|-o\uE001 a ler a palavra em voz alta. Quando aparecer o aviso 🪄, esta é uma palavra inventada.",`Fale <b class="pw-hl">${esc(q.t)}</b>.`):ori2(`<b class="pw-hl">${esc(q.t)}</b>`,(q.k||Z.kind)==="pse"?"Toque na palavra inventada que o(a) mediador(a) falou.":"Toque na palavra que o(a) mediador(a) falou."))}<div class="pw-row"><div class="board build"><div class="opts" style="${optGrid(q.opts)}">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" ${Z.done||Z.off.has(o)?"disabled":""}><span class="cell-t">${esc(o)}</span></button>`).join("")}</div></div><div class="side"><div><button class="pw-ear" id="pwEar" type="button">👁 VER A PALAVRA</button>${Z.done&&q.x.p?`<div class="slots" style="--n:${q.x.s.length}">${q.x.s.map((sy,i)=>`<div class="slot-wrap"><button type="button" class="slot2 ok" style="color:${COL[i%4]}">${esc(sy)}</button></div>`).join("")}</div>`:""}</div>${Z.done?figBox(q.x):"<div></div>"}</div></div>`;
   $("#pwEar").onclick=()=>verPalavra(q.t);
   document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const inRfQ=Z.rfOn&&Z.i>=Z.rfStart;if(inRfQ)Z.rfAt=(Z.rfAt||0)+1;else Z.att++;
    if(q.opts[i]===q.t){Z.done=true;if(Z.first){if(inRfQ)Z.rfOk=(Z.rfOk||0)+1;else Z.ok++}celebrateDone();abTick(true);draw();fb("✅ Isso mesmo: "+q.t+"!");setTimeout(()=>say(aW(q.t)),300);const last=Z.i+1>=Z.qs.length;const rfq=last&&window.Reforco&&Reforco.qPend(Z);nextBtn(last&&!rfq?"Ver resultado ▶":"Próxima ▶",()=>{if(last){if(window.Reforco&&Reforco.qMore(Z)){Z.i++;qn()}else qEnd()}else{Z.i++;qn()}});if(rfq)setTimeout(()=>{const n=$("#nextStage");if(stage==="pw"&&Z.done&&n&&!n.disabled)n.click()},Reforco.ms)}
@@ -6526,6 +6541,16 @@ wrap("abShell",function(c){run(document.getElementById("appMain"),((c&&c.title)|
 .board.build .opts{grid-template-columns:repeat(var(--c,var(--n)),minmax(0,1fr));grid-auto-rows:var(--rh,auto);--rh:min(24cqh,calc((100cqh - 6cqw - (var(--r,1) - 1) * 3cqw) / var(--r,1)));align-content:center}
 .board.build .opt{flex-direction:row}
 .board.build .opt .cell-t{font-size:min(calc(var(--rh) * .56),calc((100cqw - 6cqw - (var(--c,1) - 1) * 3cqw) / var(--c,1) * .84 / (var(--len,2) * .62 + .2)))}
+
+/* Junte as sílabas: sílabas em cima, espaço de resposta embaixo (sem imagem) */
+.board.build .opts{--tw:min(calc((100cqw - 6cqw - (var(--c,1) - 1) * 3cqw) / var(--c,1)),clamp(150px,24vw,340px));grid-template-columns:repeat(var(--c,var(--n)),var(--tw));justify-content:center}
+.board.build .opt .cell-t{font-size:min(calc(var(--rh) * .56),calc(var(--tw) * .84 / (var(--len,2) * .62 + .2)))}
+.stage-body.pw-top>.pw-row.pw-col{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.pw-col .side{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(6px,1.4vh,14px)}
+.pw-col .side>div:first-child{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,14px)}
+.pw-col .slots{width:min(100%,calc(var(--n) * clamp(130px,17vw,280px)))}
+.pw-col .side>div:empty{display:none}
+.pw-col .fig-box{flex:0 0 auto;width:min(100%,360px);min-height:clamp(60px,12vh,110px)}
 </style>
 <script id="silaba-ajuste">
 /* Ajuste automático do tamanho do texto de sílabas/letras ao quadrado (somente reduz, nunca amplia).
