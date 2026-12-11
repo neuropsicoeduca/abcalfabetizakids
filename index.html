@@ -5457,7 +5457,9 @@ const SYNC_DOC_MAX=900000;
 function syncGuardSize(live){try{let n=fsBytes(live);if(n<=SYNC_DOC_MAX)return;let cut=0;
  while(n>SYNC_DOC_MAX&&Array.isArray(live.activityLog)&&live.activityLog.length){const k=Math.max(10,Math.ceil(live.activityLog.length*.2));live.activityLog.splice(0,k);cut+=k;n=fsBytes(live)}
  if(cut)syncNote("⚠️ O histórico deste cadastro ficou muito grande. As "+cut+" execuções mais antigas saíram do relatório para continuar salvando; o progresso atual foi mantido.");
- if(n>SYNC_DOC_MAX)syncNote("⚠️ Este cadastro está perto do limite de tamanho da nuvem. Avise o suporte.")}catch(e){}}
+ if(n>SYNC_DOC_MAX){let top="";try{top=Object.keys(live).map(k=>[k,fsBytes(live[k])]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+" "+Math.round(x[1]/1024)+" KB").join(", ")}catch(_){}
+  try{console.warn("Tamanho do cadastro",Math.round(n/1024)+" KB; maiores campos:",top)}catch(_){}
+  syncNote("⚠️ Este cadastro está perto do limite de tamanho da nuvem ("+Math.round(n/1024)+" KB de 1024). Maiores partes: "+top+". Avise o suporte.")}}catch(e){}}
 /* erro que não adianta tentar de novo sozinho (recusado pela nuvem) */
 const syncHard=e=>!!e&&/(^|\/)(invalid-argument|permission-denied)$/.test(String(e.code||""));
 async function syncPush(uid,col,id){
