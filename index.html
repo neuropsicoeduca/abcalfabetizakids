@@ -6545,6 +6545,8 @@ wrap("abShell",function(c){run(document.getElementById("appMain"),((c&&c.title)|
 .board.build .opt .cell-t{font-size:min(calc(var(--rh) * .56),calc((100cqw - 6cqw - (var(--c,1) - 1) * 3cqw) / var(--c,1) * .84 / (var(--len,2) * .62 + .2)))}
 
 /* Junte as sílabas: sílabas em cima, espaço de resposta embaixo (sem imagem) */
+.board.build .opts{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3cqw;box-sizing:content-box;padding-inline:0;align-self:center;height:auto;max-height:100%;width:calc(var(--c,1) * var(--tw) + (var(--c,1) - 1) * 3cqw + 2px);max-width:100%;margin-inline:auto}
+.board.build .opts .opt{flex:0 0 var(--tw);width:var(--tw);height:var(--rh)}
 .board.build .opts{--tw:min(calc((100cqw - 6cqw - (var(--c,1) - 1) * 3cqw) / var(--c,1)),clamp(150px,24vw,340px));grid-template-columns:repeat(var(--c,var(--n)),var(--tw));justify-content:center}
 .board.build .opt .cell-t{font-size:min(calc(var(--rh) * .56),calc(var(--tw) * .84 / (var(--len,2) * .62 + .2)))}
 .stage-body.pw-top>.pw-row.pw-col{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
